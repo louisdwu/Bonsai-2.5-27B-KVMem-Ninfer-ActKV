@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "kvmem": {
+    "repository": "https://github.com/kvmem/kvmem.git",
+    "revision": "e57dff4d54d9b721c3e145c5d70e6911dfdd207e"
+  },
+  "ninfer": {
+    "repository": "https://github.com/iamwavecut/ninfer-all.git",
+    "base_revision": "5fe3107796c050d5ab6e7c0e23f0a921958914e3",
+    "patched_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+    "patches": [
+      {
+        "id": "kvmem-2026-11-25",
+        "path": "backends/patches/ninfer-kvmem-2026-11-25.patch",
+        "sha256": "e8c1c9d2064926b3ef78dfa64459fa491f30cd3627b86c2b2ecc86f68d1890a3",
+        "requires": [],
+        "after_tree": "7f21eb21547ae764e191e17ab610ca02afe47902",
+        "local_path": "patches/upstream/ninfer-kvmem-2026-11-25.patch"
+      },
+      {
+        "id": "converter-2026-11-25",
+        "path": "backends/patches/ninfer-converter-2026-11-25.patch",
+        "sha256": "3f31a7c33500c743e7b401e7e3eb6cffc33bcd21eb384a6fa49e1da8e943b92b",
+        "requires": [
+          "kvmem-2026-11-25"
+        ],
+        "after_tree": "8f3b662aa4f2c337e995d2977f8b19fc877b2f98",
+        "local_path": "patches/upstream/ninfer-converter-2026-11-25.patch"
+      },
+      {
+        "id": "regressions-2026-11-25",
+        "path": "backends/patches/ninfer-regressions-2026-11-25.patch",
+        "sha256": "709b52f821ce0d96ae9511444c4507a21482276f84f55ddeab4aa9f0fb796253",
+        "requires": [
+          "converter-2026-11-25"
+        ],
+        "after_tree": "df5bf60ed695d86c7cec22b185a6173b6deaa358",
+        "local_path": "patches/upstream/ninfer-regressions-2026-11-25.patch"
+      },
+      {
+        "id": "bounded-native-re-rope",
+        "path": "backends/patches/ninfer-bounded-native-re-rope.patch",
+        "sha256": "4e51f00eb51f6fcb8708d5f63e242e01dcd3b72a7c83423606ea872683afaffa",
+        "requires": [
+          "regressions-2026-11-25"
+        ],
+        "after_tree": "dcd7db68ecf4ca0038d464980f2498e2e522e4d3",
+        "source": "Bounded native re-RoPE in Legacy and Layerwise recall, ported to the 2026-11-25.3 backend.",
+        "local_path": "patches/upstream/ninfer-bounded-native-re-rope.patch"
+      },
+      {
+        "id": "generated-history",
+        "path": "backends/patches/ninfer-generated-history.patch",
+        "sha256": "c86dcdcd602227a42a37829d0ae6a4ec66129698b3efd404b30a5b276ec37b16",
+        "requires": [
+          "bounded-native-re-rope"
+        ],
+        "after_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+        "local_path": "patches/upstream/ninfer-generated-history.patch"
+      }
+    ]
+  },
+  "reference_port": {
+    "repository": "https://github.com/LunaTacita/KVMem_Ninfer_ActKV_2080Ti.git",
+    "revision": "dcd38bcc7e66ca5796c15a10b04fe0cf40aa61d7",
+    "snapshot": "reference/2080ti-actkv",
+    "coverage": "Selected source files and complete published patch retained from feasibility audit; not a full checkout."
+  },
+  "original_engine_revision": "9ba127602246c48df1cdd71ebfe2e51434c8e113"
+}

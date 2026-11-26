@@ -1,0 +1,14 @@
+/sources/
+/build/
+/engine/
+/logs/
+!/results/
+/results/*
+!/results/*.json
+/cache/
+/tools/
+/models/
+/local.settings.json
+/reference/original/
+__pycache__/
+*.pyc

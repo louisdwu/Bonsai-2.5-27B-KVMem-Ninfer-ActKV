@@ -1,0 +1,21 @@
+{
+  "stage": "G2",
+  "status": "pass",
+  "timestamp": "2026-11-27T03:31:28+08:00",
+  "port": 8081,
+  "gpu": "NVIDIA GeForce RTX 2080 Ti (11264 MiB)",
+  "kv_dtype": "rk4v4",
+  "kvmem_budget": 16384,
+  "kvmem_gen_reserve": 1024,
+  "arms": {
+    "g2-legacy-no-mtp": "results/g2-legacy-no-mtp.json",
+    "g2-legacy-mtp-d3": "results/g2-legacy-mtp-d3.json",
+    "g2-actkv-mtp-d3": "results/g2-actkv-mtp-d3.json",
+    "g2-layerwise-mtp-d3": "results/g2-layerwise-mtp-d3.json"
+  },
+  "plan_budget_probes": {
+    "legacy_no_mtp_max_budget": 77696,
+    "legacy_mtp_max_budget": 42496,
+    "layerwise_mtp_max_budget": 57408
+  }
+}

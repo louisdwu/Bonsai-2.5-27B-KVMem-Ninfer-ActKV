@@ -1,0 +1,45 @@
+﻿diff --git a/src/ops/linear/gguf/gguf_linear.cpp b/src/ops/linear/gguf/gguf_linear.cpp
+index 5209291c..2873a6d6 100644
+--- a/src/ops/linear/gguf/gguf_linear.cpp
++++ b/src/ops/linear/gguf/gguf_linear.cpp
+@@ -27,14 +27,6 @@ bool enabled() {
+     return value;
+ }
+ 
+-std::size_t weight_image_bytes() {
+-    const auto schedule=device_route_schedule("gguf_prefill_mxfp8/weight-image",1);
+-    if (schedule=="10.5mib") return 21ULL<<19;
+-    if (schedule=="16mib") return 16ULL<<20;
+-    if (schedule=="32mib") return 32ULL<<20;
+-    return 64ULL<<20;
+-}
+-
+ std::string prefill_route_key(GgmlType type, std::int32_t n, std::int32_t k,
+                               PrefillEpilogue epilogue) {
+     std::string_view format;
+diff --git a/src/ops/linear/gguf/gguf_mxfp8.cu b/src/ops/linear/gguf/gguf_mxfp8.cu
+index 39584a63..2b8494ad 100644
+--- a/src/ops/linear/gguf/gguf_mxfp8.cu
++++ b/src/ops/linear/gguf/gguf_mxfp8.cu
+@@ -5,6 +5,7 @@
+ #include "ggml_bridge_vec.cuh"
+ #include "gguf_mxfp8_tile.cuh"
+ #include "../../common/device_tier.h"
++#include "../../common/device_route_lookup.h"
+ #include <cublasLt.h>
+ #include <algorithm>
+ #include <array>
+@@ -386,6 +387,13 @@ void lt_gemm(int m, int n, int k, const std::uint8_t* image, const std::uint8_t*
+ 
+ 
+ } // namespace
++std::size_t weight_image_bytes() {
++    const auto schedule = device_route_schedule("gguf_prefill_mxfp8/weight-image", 1);
++    if (schedule == "10.5mib") return 21ULL << 19;
++    if (schedule == "16mib") return 16ULL << 20;
++    if (schedule == "32mib") return 32ULL << 20;
++    return 64ULL << 20;
++}
+ bool supported(GgmlType type,int k){
+ #if defined(NINFER_SM120_FP8)
+     if(!current_device_blackwell() || k<=0 || k%256 || device_facts().cc<1200 || device_facts().cc>=1300 || cublasLtGetVersion()<120800)return false;

@@ -1,0 +1,30 @@
+{
+  "stage": "G1",
+  "status": "pass",
+  "timestamp": "2026-11-27T03:28:35+08:00",
+  "ninfer_version": "ninfer untagged+5fe31077-dirty",
+  "ninfer_serve_version": "ninfer-serve untagged+5fe31077-dirty",
+  "ninfer_staged_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+  "toolchain": {
+    "msvc": "19.44.35230.0 (VS 2022 BuildTools)",
+    "cuda": "13.5.37",
+    "cuda_architectures": "75",
+    "cmake_shared_runtime": true,
+    "windows_kernel_dll": true,
+    "vcpkg_packages": ["curl:x64-windows", "ffmpeg[zlib]:x64-windows"]
+  },
+  "local_patches": [
+    "patches/local/ninfer-actkv-legacy.patch",
+    "patches/local/ninfer-windows-kernel-dll-mxfp8-link.patch"
+  ],
+  "artifacts": {
+    "ninfer_exe": "build/ninfer-sm75/portable/ninfer.exe",
+    "ninfer_serve_exe": "build/ninfer-sm75/portable/ninfer-serve.exe",
+    "backend_dir": "build/ninfer-sm75/portable/backends/cuda13"
+  },
+  "checks": {
+    "host_tests": "pass",
+    "verify_isolation": "pass",
+    "kvmem_capabilities": "pass"
+  }
+}

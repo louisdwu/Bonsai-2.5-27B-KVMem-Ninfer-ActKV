@@ -1,0 +1,30 @@
+{
+  "checked_matching_source_files": [
+    "CMakeLists.txt",
+    "include/ninfer/engine.h",
+    "include/ninfer/engine_options.h",
+    "src/models/qwen3_5/load/prepare.cpp",
+    "src/models/qwen3_5/program/context.h",
+    "src/models/qwen3_5/program/prefill.cpp",
+    "src/models/qwen3_5/program/program.h",
+    "src/models/qwen3_5/program/program_impl.h",
+    "src/models/qwen3_5/program/speculative/mtp.cpp",
+    "src/models/qwen3_5/program/storage/context.cpp",
+    "src/models/qwen3_5/program/storage/kv_store.h",
+    "src/models/qwen3_5/program/storage/session_snapshot.cpp",
+    "src/models/qwen3_5/program_sources.cmake"
+  ],
+  "nonmatching_runtime_files": [
+    "src/artifact/formats.cpp",
+    "src/core/qtype.h",
+    "src/core/weight_view.cpp"
+  ],
+  "apply_check_clean_nonmatching_files": [
+    "src/artifact/formats.cpp"
+  ],
+  "apply_check_conflicting_files": [
+    "src/core/qtype.h",
+    "src/core/weight_view.cpp"
+  ],
+  "notes": "Static source inspection and check-only patch operations; no compilation, model execution or project changes."
+}

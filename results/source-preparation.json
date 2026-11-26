@@ -1,0 +1,15 @@
+{
+  "status": "prepared",
+  "completed_local_time": "2026-11-26T22:01:38.154977+08:00",
+  "workspace": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV",
+  "kvmem_revision": "e57dff4d54d9b721c3e145c5d70e6911dfdd207e",
+  "ninfer_base_revision": "5fe3107796c050d5ab6e7c0e23f0a921958914e3",
+  "ninfer_index_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+  "verified_patch_stages": 5,
+  "custom_actkv_port_completed": false,
+  "compiled": false,
+  "model_run": false,
+  "service_started": false,
+  "kvmem_cmake_source_dir": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\sources\\kvmem\\kvmem",
+  "note": "Independent clones. Upstream patches retained in NInfer index. No GPU work."
+}

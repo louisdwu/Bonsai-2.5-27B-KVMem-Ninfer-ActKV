@@ -1,0 +1,14 @@
+{
+  "nvtx": {
+    "url": "https://github.com/NVIDIA/NVTX.git",
+    "tag": "v3.4.0-c-cpp",
+    "revision": "f71a0342a464b8580ac8573e4349086a631c3992",
+    "path": "sources/nvtx",
+    "purpose": "Official NVTX headers required by NInfer frontend headers; tracing disabled only in the CPU test build"
+  },
+  "portable_tools": {
+    "install_target": "tools/python",
+    "packages": ["ziglang==0.17.1", "cmake==4.4.5", "ninja==1.13.2"],
+    "pip_cache": "cache/pip"
+  }
+}

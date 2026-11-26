@@ -1,0 +1,222 @@
+{
+  "layout": "git-submodules-with-patches",
+  "llamacpp": {
+    "path": "backends/llamacpp",
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "base_commit": "a946eb541a6d3051496bdcc451a0fa85772b8dfd",
+    "license_file": "backends/llamacpp/LICENSE",
+    "local_changes": "Ordered local patches over the pinned upstream; verify every patch and the complete prepared tree.",
+    "patched_tree": "91052c898e8bdcc9ced956ebbe63b6ce4d442a7f",
+    "patches": [
+      {
+        "id": "kvmem",
+        "path": "backends/patches/llamacpp-kvmem.patch",
+        "sha256": "5708ea01227c04c65073ef222f9f9f1df8981c9e1f7f6f18cb56dcb038c45966",
+        "requires": [],
+        "after_tree": "0f5f02b750198245da75d9ab02e9339e82f07e0f"
+      },
+      {
+        "id": "pq2",
+        "path": "backends/patches/llamacpp-pq2.patch",
+        "sha256": "b53a5517274065a03c317c2c54a4d8ebacc946b0989cae188c60432627f5f05f",
+        "requires": [
+          "kvmem"
+        ],
+        "after_tree": "0baebc693762503b19f0901baec7f6b9dc1a1057",
+        "source": "Prism llama.cpp 9a9394a895b96003ca842a6041cb28ac49a108f7: isolated PQ2 format/CPU/CUDA support"
+      },
+      {
+        "id": "ptq1",
+        "path": "backends/patches/llamacpp-ptq1.patch",
+        "sha256": "0cf833adcfa53f5155438ca30ad0c6fb20a155d36e5e80d8772a339faaa0cf58",
+        "requires": [
+          "pq2"
+        ],
+        "after_tree": "127031198a2c5f9ea861b4fc4326f0c3bbf95080",
+        "source": "Prism llama.cpp 9a9394a895b96003ca842a6041cb28ac49a108f7: isolated PTQ1 format/CPU/CUDA support"
+      },
+      {
+        "id": "ptq1-performance",
+        "path": "backends/patches/llamacpp-ptq1-performance.patch",
+        "sha256": "4683259184596fafbcc4dc98a220001b56727c9606251216516c227c5e834adf",
+        "requires": [
+          "ptq1"
+        ],
+        "after_tree": "662472d4dbad5fae49008b0eba396313f8697b68",
+        "source": "Prism PR218 PTQ1 planar matvec with the PDL consumer sync fix; scoped to dense CUDA 2D calls, current upstream fusion API retained"
+      },
+      {
+        "path": "backends/patches/llamacpp-checkpoint-policy.patch",
+        "sha256": "48f7814ea2efce4ba1acbb0d2ea0b2fe3ea2e93fdd237faa49c24d0048abc281",
+        "after_tree": "cd7f6ae3f6d5d72c7835b2b47d1aa1f82190d853",
+        "id": "checkpoint-policy",
+        "requires": [
+          "ptq1-performance"
+        ]
+      },
+      {
+        "id": "gemma4-retrieval",
+        "path": "backends/patches/llamacpp-gemma4-retrieval.patch",
+        "sha256": "f0b5b0a6a4f7ad881fb57e507fe184726544b69f7fa07878674005c869990722",
+        "requires": [
+          "checkpoint-policy"
+        ],
+        "after_tree": "dacd4311874860c45cbb6ebf95161fbe61733149"
+      },
+      {
+        "id": "nariq",
+        "path": "backends/patches/llamacpp-nariq.patch",
+        "sha256": "a471759b2376bc8035e852e96a5774aeb936b75a8c82547f351410bf07edef5b",
+        "requires": [
+          "gemma4-retrieval"
+        ],
+        "after_tree": "9f5aa0cca3e61068d7d43d1cf8b9715b141354fd",
+        "source": "nari-labs/nari-llama.cpp b12431-nariv0 CPU/CUDA runtime and Qwen3.8 banded GGUF support"
+      },
+      {
+        "id": "mtp-logical-position",
+        "path": "backends/patches/llamacpp-mtp-logical-position.patch",
+        "sha256": "aace890bb2e8a42148ddad1aef23a0bb0991ae8565c00656e5d7bd7d331c6f96",
+        "requires": [
+          "nariq"
+        ],
+        "after_tree": "91052c898e8bdcc9ced956ebbe63b6ce4d442a7f",
+        "source": "Preserve KVMem logical rows for multimodal MTP with device-backed hidden states."
+      }
+    ]
+  },
+  "ninfer": {
+    "path": "backends/ninfer",
+    "upstream": "https://github.com/iamwavecut/ninfer-all.git",
+    "base_commit": "5fe3107796c050d5ab6e7c0e23f0a921958914e3",
+    "license_file": "backends/ninfer/LICENSE",
+    "local_changes": "Ordered local patches over the pinned upstream; verify every patch and the complete prepared tree.",
+    "patched_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+    "patches": [
+      {
+        "id": "kvmem-2026-11-25",
+        "path": "backends/patches/ninfer-kvmem-2026-11-25.patch",
+        "sha256": "e8c1c9d2064926b3ef78dfa64459fa491f30cd3627b86c2b2ecc86f68d1890a3",
+        "requires": [],
+        "after_tree": "7f21eb21547ae764e191e17ab610ca02afe47902"
+      },
+      {
+        "id": "converter-2026-11-25",
+        "path": "backends/patches/ninfer-converter-2026-11-25.patch",
+        "sha256": "3f31a7c33500c743e7b401e7e3eb6cffc33bcd21eb384a6fa49e1da8e943b92b",
+        "requires": [
+          "kvmem-2026-11-25"
+        ],
+        "after_tree": "8f3b662aa4f2c337e995d2977f8b19fc877b2f98"
+      },
+      {
+        "id": "regressions-2026-11-25",
+        "path": "backends/patches/ninfer-regressions-2026-11-25.patch",
+        "sha256": "709b52f821ce0d96ae9511444c4507a21482276f84f55ddeab4aa9f0fb796253",
+        "requires": [
+          "converter-2026-11-25"
+        ],
+        "after_tree": "df5bf60ed695d86c7cec22b185a6173b6deaa358"
+      },
+      {
+        "id": "bounded-native-re-rope",
+        "path": "backends/patches/ninfer-bounded-native-re-rope.patch",
+        "sha256": "4e51f00eb51f6fcb8708d5f63e242e01dcd3b72a7c83423606ea872683afaffa",
+        "requires": [
+          "regressions-2026-11-25"
+        ],
+        "after_tree": "dcd7db68ecf4ca0038d464980f2498e2e522e4d3",
+        "source": "Bounded native re-RoPE in Legacy and Layerwise recall, ported to the 2026-11-25.3 backend."
+      },
+      {
+        "id": "generated-history",
+        "path": "backends/patches/ninfer-generated-history.patch",
+        "sha256": "c86dcdcd602227a42a37829d0ae6a4ec66129698b3efd404b30a5b276ec37b16",
+        "requires": [
+          "bounded-native-re-rope"
+        ],
+        "after_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432"
+      }
+    ]
+  },
+  "polystrata": {
+    "path": "backends/polystrata",
+    "upstream": "https://github.com/simplexai-labs/PolyStrata.git",
+    "base_commit": "36e654b1b7eb4cb462202445be296ba012c75edf",
+    "license_file": "backends/polystrata/LICENSE",
+    "local_changes": "KVMem native memory integration for Qwen35MoE, Gemma 4 and Inkling 2 Mini, including Inkling FP8 KV on Windows CUDA, with the Terminal frontend, monitor and chat contracts. Inkling DSpark drafting is opt-in with FP16 or FP8 target KV and a draft cache bounded by the history budget. Inkling text requests support isolated active slots and retained histories with per-slot dSpark.",
+    "patched_tree": "e876d1d74d227067e386d76a52ee0b0af6f0dac7",
+    "patches": [
+      {
+        "id": "kvmem",
+        "path": "backends/patches/polystrata-v0220-main-kvmem-engine.patch",
+        "sha256": "77273835cec6b2c22846f988d7d619c1fe3d4dcca37bf5e9c4100cc5a79655ad",
+        "requires": [],
+        "after_tree": "79c5e970d0d2c01872aa5ae499e1d5f8142796e9"
+      },
+      {
+        "id": "kvmem-frontend",
+        "path": "backends/patches/polystrata-v0220-main-kvmem-frontend.patch",
+        "sha256": "bf252a5d3f5d8b1aa21c1d82dc111c92e7d33e25f32907c5a4ba2e275785c58e",
+        "requires": [
+          "kvmem"
+        ],
+        "after_tree": "7dd7e43ba2a9c7a3ab74d5138b7d5b95abd434c3"
+      },
+      {
+        "id": "inkling-fp8-kvmem",
+        "path": "backends/patches/polystrata-inkling-fp8-kvmem.patch",
+        "sha256": "aaba37a69f87ab62a121ae2ae7ab2315d1350e89e301dc93dfd5d0bd5c289d24",
+        "requires": [
+          "kvmem-frontend"
+        ],
+        "after_tree": "8475e0efb9945b5b4518c6b282a1f847e2035069"
+      },
+      {
+        "id": "inkling-kvmem-scratch",
+        "path": "backends/patches/polystrata-inkling-kvmem-scratch.patch",
+        "sha256": "9a1f3e40ad60885c58f56dc4734fdf9e4edc05b5d4dcb9a7cf49e9b587701007",
+        "requires": [
+          "inkling-fp8-kvmem"
+        ],
+        "after_tree": "46b908315ae888d1c99fbd5bd977a65f405167bc"
+      },
+      {
+        "id": "qwen-kvmem-scratch",
+        "path": "backends/patches/polystrata-qwen-kvmem-scratch.patch",
+        "sha256": "6dc98f11671a42971613e60893dc52268e46c11899b7db813144ba0cc1056401",
+        "requires": [
+          "inkling-kvmem-scratch"
+        ],
+        "after_tree": "6301807c1bce60cd95f4f37339ed1b9ed2424648"
+      },
+      {
+        "id": "inkling-dspark",
+        "path": "backends/patches/polystrata-inkling-dspark.patch",
+        "sha256": "8ae830a9d7ba27eec1061041b638032b346ad3a944b32e5b7e297dddf24f5418",
+        "requires": [
+          "qwen-kvmem-scratch"
+        ],
+        "after_tree": "0863842084c4ca5bc94cf6209e4b9792229b6500"
+      },
+      {
+        "id": "inkling-multisession",
+        "path": "backends/patches/polystrata-inkling-multisession.patch",
+        "sha256": "7ad56a06da395c3f5c88133deda76f768fbce253a7b6b28c6e2b77fde0d69e30",
+        "requires": [
+          "inkling-dspark"
+        ],
+        "after_tree": "a704bf779cc091c68af1f8ef4b20be754936f4c5"
+      },
+      {
+        "id": "generated-history",
+        "path": "backends/patches/polystrata-generated-history.patch",
+        "sha256": "de3570b00dfa3bcade933c74cec4684eb9c8073cb978044bb2b436f0737f2dbc",
+        "requires": [
+          "inkling-multisession"
+        ],
+        "after_tree": "e876d1d74d227067e386d76a52ee0b0af6f0dac7"
+      }
+    ]
+  }
+}

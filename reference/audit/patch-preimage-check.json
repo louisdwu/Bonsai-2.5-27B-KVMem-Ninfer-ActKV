@@ -1,0 +1,128 @@
+[
+  {
+    "id": "kvmem-2026-11-25",
+    "sha256_ok": true,
+    "counts": {
+      "preimage_matches": 278,
+      "added": 116,
+      "mismatch": 3
+    },
+    "mismatches": [
+      {
+        "path": "src/artifact/formats.cpp",
+        "expected": "2aecad5e3c5b11964367c8062327898ca89fb225",
+        "actual": "12da4d6e1e17184e23f3a21d622acaeccfd4111d"
+      },
+      {
+        "path": "src/core/qtype.h",
+        "expected": "bca8af606e12f2cdeeb56d359c2ba7864663278a",
+        "actual": "4452e0afb75b70de0060c7664aefdddc38e7b399"
+      },
+      {
+        "path": "src/core/weight_view.cpp",
+        "expected": "0669f53c110ced4f382449ae18449a937eaba322",
+        "actual": "d2855cd8546d911ed63c9fad266728be65b6f12d"
+      }
+    ]
+  },
+  {
+    "id": "converter-2026-11-25",
+    "sha256_ok": true,
+    "counts": {
+      "added": 10,
+      "mismatch": 5,
+      "preimage_matches": 5
+    },
+    "mismatches": [
+      {
+        "path": "tools/artifact/codecs/row_split.py",
+        "expected": "b554ffaa90c86ecfea6dd6ae26e1acf99066cb1c",
+        "actual": "ab9f2c885e365fccac4f05e390b324c314d36fc1"
+      },
+      {
+        "path": "tools/artifact/formats.py",
+        "expected": "37b74d01b7f28b2a038864d6708849551b453c7a",
+        "actual": "2527db7d5fc90a51c9fe275b8e7702876f84f876"
+      },
+      {
+        "path": "tools/artifact/layouts.py",
+        "expected": "006918180ece54f08a834347747956d598c5f825",
+        "actual": "886e449d5523d257cb65583b5a094c2a4719e128"
+      },
+      {
+        "path": "tools/artifact/tensor_output.py",
+        "expected": "6b8cea7554b59637104b0e9443f16a73c09cdc90",
+        "actual": "f2bd65334043897934790fb56f728e1b53220183"
+      },
+      {
+        "path": "tools/convert/methods.py",
+        "expected": "65cd2fe8179498958d2f7f051b2506ed0d8047c8",
+        "actual": "ec26785af2f869b76dfd8fe0337a2cfb530b16f8"
+      }
+    ]
+  },
+  {
+    "id": "regressions-2026-11-25",
+    "sha256_ok": true,
+    "counts": {
+      "preimage_matches": 78,
+      "added": 74,
+      "mismatch": 7
+    },
+    "mismatches": [
+      {
+        "path": "docs/gguf.md",
+        "expected": "f31c2cd03f1f93ef0b245d435fea9747197a6a3f",
+        "actual": "05a7c9ac4dce29041daf43bb73b4064ca2387b8c"
+      },
+      {
+        "path": "docs/maintainer/artifact-container.md",
+        "expected": "85a4ec92363bf20af73a3ba917d14f4060cc96b1",
+        "actual": "61fc7d4ee2db85f75cc651fccb28f78fa8460702"
+      },
+      {
+        "path": "docs/maintainer/storage-layouts.md",
+        "expected": "b36e94b8a3d8be4d2bca9cfb96229cb75911a3d9",
+        "actual": "bbebb0fc204adf2ca67d02fcbf48100c34f9a8ef"
+      },
+      {
+        "path": "docs/maintainer/tensor-formats.md",
+        "expected": "49a1d7e920650f89cb5de225b83c305d9b409a6c",
+        "actual": "4f563db92821acafe667ca306250fa45df13c3d9"
+      },
+      {
+        "path": "docs/weight-conversion.md",
+        "expected": "038eb8b10e040f78ba4454d2402f228f3c6bf388",
+        "actual": "8730dcbbd58eb9a83f8de00beb911574e9f1cb46"
+      },
+      {
+        "path": "tests/artifact/test_selection.cpp",
+        "expected": "b35b5af19a51950e79c02db2d0306769ff39e2f3",
+        "actual": "c467b53f1d47079b398c1e4fca1b6a84ae315394"
+      },
+      {
+        "path": "tests/test_cli_options.cpp",
+        "expected": "e08c55ed51fb49b6310aa3018bae1f4e8060d678",
+        "actual": "c98b25b2b7dd806a66b7cb9f6b311c94cb32eccf"
+      }
+    ]
+  },
+  {
+    "id": "bounded-native-re-rope",
+    "sha256_ok": true,
+    "counts": {
+      "preimage_matches": 27,
+      "added": 2
+    },
+    "mismatches": []
+  },
+  {
+    "id": "generated-history",
+    "sha256_ok": true,
+    "counts": {
+      "preimage_matches": 10,
+      "added": 1
+    },
+    "mismatches": []
+  }
+]

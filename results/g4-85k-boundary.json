@@ -1,0 +1,692 @@
+{
+  "stage": "G4",
+  "timestamp": "2026-11-27T05:09:31.956674+08:00",
+  "repeats": 1,
+  "long_tokens_target": 85000,
+  "arms": {
+    "orig-mtp-d3": {
+      "booted_max_contexts": [
+        49152
+      ],
+      "kv_capacity_tokens": [
+        53248
+      ],
+      "short_summary": {
+        "pass_count": 0,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.4447,
+          "min": 1.4447,
+          "max": 1.4447
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 126.87,
+          "min": 126.87,
+          "max": 126.87
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7619,
+          "min": 0.7619,
+          "max": 0.7619
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10624.0,
+          "min": 10624.0,
+          "max": 10624.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 0,
+        "recall": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cold_ttft_s": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cold_prefill_tps": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_ttft_s": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_decode_tps": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_mtp_accept": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "peak_vram_used_mib": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "errors": [
+          "HTTP Error 400: Bad Request"
+        ]
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 49152,
+          "kv_capacity_tokens": 53248,
+          "short": {
+            "ok": false,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.4447,
+            "cold_prefill_tps": 1195.05,
+            "cold_decode_tps": 105.76,
+            "cold_mtp_accept": 0.551,
+            "followup_median_ttft_s": 0.1321,
+            "followup_median_decode_tps": 126.87,
+            "followup_median_mtp_accept": 0.7619,
+            "peak_vram_used_mib": 10624
+          },
+          "long": {
+            "status": "error",
+            "error": "HTTP Error 400: Bad Request"
+          }
+        }
+      ]
+    },
+    "orig-no-mtp": {
+      "booted_max_contexts": [
+        65536
+      ],
+      "kv_capacity_tokens": [
+        96128
+      ],
+      "short_summary": {
+        "pass_count": 1,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.8319,
+          "min": 1.8319,
+          "max": 1.8319
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 41.92,
+          "min": 41.92,
+          "max": 41.92
+        },
+        "followup_mtp_accept": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10671.0,
+          "min": 10671.0,
+          "max": 10671.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 0,
+        "recall": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cold_ttft_s": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cold_prefill_tps": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_ttft_s": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_decode_tps": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "followup_mtp_accept": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "peak_vram_used_mib": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "errors": [
+          "HTTP Error 400: Bad Request"
+        ]
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 65536,
+          "kv_capacity_tokens": 96128,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.8319,
+            "cold_prefill_tps": 941.14,
+            "cold_decode_tps": 42.26,
+            "cold_mtp_accept": null,
+            "followup_median_ttft_s": 0.1684,
+            "followup_median_decode_tps": 41.92,
+            "followup_median_mtp_accept": null,
+            "peak_vram_used_mib": 10671
+          },
+          "long": {
+            "status": "error",
+            "error": "HTTP Error 400: Bad Request"
+          }
+        }
+      ]
+    },
+    "ported-legacy-mtp3-b32k": {
+      "booted_max_contexts": [
+        131072
+      ],
+      "kv_capacity_tokens": [
+        33792
+      ],
+      "short_summary": {
+        "pass_count": 1,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.6337,
+          "min": 1.6337,
+          "max": 1.6337
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 112.74,
+          "min": 112.74,
+          "max": 112.74
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10240.0,
+          "min": 10240.0,
+          "max": 10240.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 1,
+        "recall": {
+          "n": 1,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 136.5335,
+          "min": 136.5335,
+          "max": 136.5335
+        },
+        "cold_prefill_tps": {
+          "n": 1,
+          "median": 649.15,
+          "min": 649.15,
+          "max": 649.15
+        },
+        "followup_ttft_s": {
+          "n": 1,
+          "median": 1.052,
+          "min": 1.052,
+          "max": 1.052
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 109.22,
+          "min": 109.22,
+          "max": 109.22
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.8125,
+          "min": 0.8125,
+          "max": 0.8125
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10243.0,
+          "min": 10243.0,
+          "max": 10243.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 33792,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.6337,
+            "cold_prefill_tps": 1057.25,
+            "cold_decode_tps": 104.09,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2272,
+            "followup_median_decode_tps": 112.74,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 10240
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 88542.0,
+            "cold_ttft_s": 136.5335,
+            "cold_prefill_tps": 649.15,
+            "cold_decode_tps": 100.49,
+            "cold_mtp_accept": 0.6989,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 1.052,
+            "followup_median_decode_tps": 109.22,
+            "followup_median_mtp_accept": 0.8125,
+            "host_kv_bytes": 3458273280,
+            "history_restored_bytes": 36849254400,
+            "peak_vram_used_mib": 10243
+          }
+        }
+      ]
+    },
+    "ported-actkv-ps-mtp3-b32k": {
+      "booted_max_contexts": [
+        131072
+      ],
+      "kv_capacity_tokens": [
+        33792
+      ],
+      "short_summary": {
+        "pass_count": 1,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.6389,
+          "min": 1.6389,
+          "max": 1.6389
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 111.8,
+          "min": 111.8,
+          "max": 111.8
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10277.0,
+          "min": 10277.0,
+          "max": 10277.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 1,
+        "recall": {
+          "n": 1,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 136.5298,
+          "min": 136.5298,
+          "max": 136.5298
+        },
+        "cold_prefill_tps": {
+          "n": 1,
+          "median": 649.19,
+          "min": 649.19,
+          "max": 649.19
+        },
+        "followup_ttft_s": {
+          "n": 1,
+          "median": 1.0487,
+          "min": 1.0487,
+          "max": 1.0487
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 100.1,
+          "min": 100.1,
+          "max": 100.1
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7523,
+          "min": 0.7523,
+          "max": 0.7523
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10280.0,
+          "min": 10280.0,
+          "max": 10280.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 33792,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.6389,
+            "cold_prefill_tps": 1053.68,
+            "cold_decode_tps": 104.34,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2293,
+            "followup_median_decode_tps": 111.8,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 10277
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 88542.0,
+            "cold_ttft_s": 136.5298,
+            "cold_prefill_tps": 649.19,
+            "cold_decode_tps": 102.64,
+            "cold_mtp_accept": 0.7444,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 1.0487,
+            "followup_median_decode_tps": 100.1,
+            "followup_median_mtp_accept": 0.7523,
+            "host_kv_bytes": 3457054720,
+            "history_restored_bytes": 36848035840,
+            "peak_vram_used_mib": 10280
+          }
+        }
+      ]
+    },
+    "ported-legacy-mtp3-b16k": {
+      "booted_max_contexts": [
+        131072
+      ],
+      "kv_capacity_tokens": [
+        17408
+      ],
+      "short_summary": {
+        "pass_count": 1,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.6279,
+          "min": 1.6279,
+          "max": 1.6279
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 112.95,
+          "min": 112.95,
+          "max": 112.95
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 9976.0,
+          "min": 9976.0,
+          "max": 9976.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 1,
+        "recall": {
+          "n": 1,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 112.8753,
+          "min": 112.8753,
+          "max": 112.8753
+        },
+        "cold_prefill_tps": {
+          "n": 1,
+          "median": 785.39,
+          "min": 785.39,
+          "max": 785.39
+        },
+        "followup_ttft_s": {
+          "n": 1,
+          "median": 0.8889,
+          "min": 0.8889,
+          "max": 0.8889
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 113.5,
+          "min": 113.5,
+          "max": 113.5
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7778,
+          "min": 0.7778,
+          "max": 0.7778
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 9976.0,
+          "min": 9976.0,
+          "max": 9976.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.6279,
+            "cold_prefill_tps": 1060.84,
+            "cold_decode_tps": 104.0,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2266,
+            "followup_median_decode_tps": 112.95,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 9976
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 88542.0,
+            "cold_ttft_s": 112.8753,
+            "cold_prefill_tps": 785.39,
+            "cold_decode_tps": 113.19,
+            "cold_mtp_accept": 0.7417,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.8889,
+            "followup_median_decode_tps": 113.5,
+            "followup_median_mtp_accept": 0.7778,
+            "host_kv_bytes": 3457054720,
+            "history_restored_bytes": 23434127360,
+            "peak_vram_used_mib": 9976
+          }
+        }
+      ]
+    },
+    "ported-actkv-ps-mtp3-b16k": {
+      "booted_max_contexts": [
+        131072
+      ],
+      "kv_capacity_tokens": [
+        17408
+      ],
+      "short_summary": {
+        "pass_count": 1,
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 1.6331,
+          "min": 1.6331,
+          "max": 1.6331
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 112.57,
+          "min": 112.57,
+          "max": 112.57
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10038.0,
+          "min": 10038.0,
+          "max": 10038.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 1,
+        "recall": {
+          "n": 1,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 1,
+          "median": 112.8785,
+          "min": 112.8785,
+          "max": 112.8785
+        },
+        "cold_prefill_tps": {
+          "n": 1,
+          "median": 785.35,
+          "min": 785.35,
+          "max": 785.35
+        },
+        "followup_ttft_s": {
+          "n": 1,
+          "median": 0.8892,
+          "min": 0.8892,
+          "max": 0.8892
+        },
+        "followup_decode_tps": {
+          "n": 1,
+          "median": 114.93,
+          "min": 114.93,
+          "max": 114.93
+        },
+        "followup_mtp_accept": {
+          "n": 1,
+          "median": 0.7778,
+          "min": 0.7778,
+          "max": 0.7778
+        },
+        "peak_vram_used_mib": {
+          "n": 1,
+          "median": 10019.0,
+          "min": 10019.0,
+          "max": 10019.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.6331,
+            "cold_prefill_tps": 1057.47,
+            "cold_decode_tps": 103.96,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2298,
+            "followup_median_decode_tps": 112.57,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 10038
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 88542.0,
+            "cold_ttft_s": 112.8785,
+            "cold_prefill_tps": 785.35,
+            "cold_decode_tps": 108.18,
+            "cold_mtp_accept": 0.677,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.8892,
+            "followup_median_decode_tps": 114.93,
+            "followup_median_mtp_accept": 0.7778,
+            "host_kv_bytes": 3457054720,
+            "history_restored_bytes": 23434127360,
+            "peak_vram_used_mib": 10019
+          }
+        }
+      ]
+    }
+  }
+}

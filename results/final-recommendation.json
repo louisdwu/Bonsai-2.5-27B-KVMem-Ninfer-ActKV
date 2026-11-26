@@ -1,0 +1,79 @@
+{
+  "stage": "G0-G4",
+  "status": "pass",
+  "timestamp": "2026-11-27T05:30:01+08:00",
+  "gpu": "NVIDIA GeForce RTX 2080 Ti (11264 MiB, sm_75)",
+  "model_id": "bonsai2.5-27b",
+  "ninfer_version": "ninfer-serve untagged+5fe31077-dirty",
+  "ninfer_staged_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+  "recommended_default": {
+    "preset": "actkv-b16k",
+    "reason": "Highest empirically verified quality + stability + decode throughput Pareto sweet spot on RTX 2080 Ti 11GB with MTP retained.",
+    "flags": [
+      "--max-context 131072",
+      "--rope-yarn",
+      "--kv-dtype rk4v4",
+      "--gdn-state-fp16",
+      "--kvmem",
+      "--kvmem-actkv",
+      "--kvmem-recall-strategy legacy",
+      "--kvmem-query-scorer page-softmax",
+      "--kvmem-budget 16384",
+      "--kvmem-gen-reserve 1024",
+      "--prefill-chunk 512",
+      "--spec mtp",
+      "--draft-tokens 3"
+    ],
+    "measured_47k_n3": {
+      "recall": 1.0,
+      "pass_count": "3/3",
+      "cold_ttft_median_s": 54.7083,
+      "followup_ttft_median_s": 0.711,
+      "followup_decode_median_tps": 125.34,
+      "followup_decode_range_tps": [115.19, 126.86],
+      "mtp_accept_rate": 0.7963
+    },
+    "measured_50k_30turns": {
+      "recall": 1.0,
+      "failures": "0/30",
+      "followup_decode_median_tps": 121.63,
+      "followup_decode_range_tps": [95.92, 157.69],
+      "peak_vram_used_mib": 10430,
+      "host_kv_bytes_mb": 1891.2
+    },
+    "measured_88k": {
+      "recall": 1.0,
+      "cold_ttft_s": 112.8785,
+      "followup_ttft_s": 0.8892,
+      "followup_decode_tps": 114.93,
+      "mtp_accept_rate": 0.7778,
+      "peak_vram_used_mib": 10019,
+      "host_kv_bytes_mb": 3457.1
+    },
+    "caveat": "Single-turn first user prompt exceeding B (16384) is rejected by ActKV full-task-retention; use legacy-b16k (without --kvmem-actkv) for huge single-turn user prompts."
+  },
+  "recommended_general_singleturn_alternative": {
+    "preset": "legacy-b16k",
+    "reason": "Identical 100% recall up to 88.5k tokens and near-tied speed without the single-turn first-user-prompt <= B restriction.",
+    "measured_47k_n3_followup_decode_median_tps": 116.44,
+    "measured_88k_followup_decode_tps": 113.5
+  },
+  "evidence_files": [
+    "results/host-tests.json",
+    "results/g1-build.json",
+    "results/g2-smoke.json",
+    "results/g3-legacy-no-mtp-b16k.json",
+    "results/g3-legacy-mtp3-b16k.json",
+    "results/g3-actkv-ps-mtp3-b16k.json",
+    "results/g3-actkv-cos-lrfu-mtp3-b16k.json",
+    "results/g3-layerwise-mtp3-b16k.json",
+    "results/g3-layerwise-no-mtp-b16k.json",
+    "results/g3-stress-legacy-mtp3-b8k.json",
+    "results/g3-stress-actkv-ps-mtp3-b8k.json",
+    "results/g3-stress-actkv-cos-mtp3-b8k.json",
+    "results/g3-stress-layerwise-mtp3-b8k.json",
+    "results/g4-ab-comparison.json",
+    "results/g4-sweetspot-b16k.json",
+    "results/g4-85k-boundary.json"
+  ]
+}

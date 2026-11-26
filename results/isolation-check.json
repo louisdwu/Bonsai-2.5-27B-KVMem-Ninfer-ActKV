@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "checked_local_time": "2026-11-27T05:30:53.162843+08:00",
+  "workspace": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV",
+  "original_project": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-ninfer-q2-rk4v4",
+  "protected_file_hashes_checked": 17,
+  "large_asset_metadata_checked": 2,
+  "original_active_logs_excluded": true,
+  "large_assets_fully_hashed": false,
+  "service_or_gpu_operations_performed": false,
+  "errors": []
+}

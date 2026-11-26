@@ -1,0 +1,35 @@
+{
+  "method": "Reconstruct Git trees from full patch index object IDs and modes; this checks metadata consistency, not hunk application or compilation.",
+  "stages": [
+    {
+      "id": "kvmem-2026-11-25",
+      "preimage_errors": [],
+      "tree_matches_manifest": true,
+      "computed_tree": "7f21eb21547ae764e191e17ab610ca02afe47902"
+    },
+    {
+      "id": "converter-2026-11-25",
+      "preimage_errors": [],
+      "tree_matches_manifest": true,
+      "computed_tree": "8f3b662aa4f2c337e995d2977f8b19fc877b2f98"
+    },
+    {
+      "id": "regressions-2026-11-25",
+      "preimage_errors": [],
+      "tree_matches_manifest": true,
+      "computed_tree": "df5bf60ed695d86c7cec22b185a6173b6deaa358"
+    },
+    {
+      "id": "bounded-native-re-rope",
+      "preimage_errors": [],
+      "tree_matches_manifest": true,
+      "computed_tree": "dcd7db68ecf4ca0038d464980f2498e2e522e4d3"
+    },
+    {
+      "id": "generated-history",
+      "preimage_errors": [],
+      "tree_matches_manifest": true,
+      "computed_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432"
+    }
+  ]
+}
