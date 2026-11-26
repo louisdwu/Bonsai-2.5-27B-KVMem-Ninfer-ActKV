@@ -57,6 +57,36 @@ int main() {
         "native CLI forwards experimental flag without layerwise limits");
     check(!memory.layerwise_limits_set, "ActKV does not enable layerwise mode");
     check(!retention.parse("--unknown",no_value,memory), "unknown CLI option stays unhandled");
+
+    // Tool-message classification & deduplicated read anchor tests:
+    check(normalize_actkv_tool_name("Read_File") == "read_file", "lowercase tool name");
+    check(extract_actkv_json_target("{\"path\":\"src\\\\main.cpp\"}") == "src/main.cpp",
+        "extract & normalize json path");
+    check(classify_actkv_tool_kind("edit_file", "{\"status\": \"error\", \"msg\": \"mismatch\"}") == ActkvToolKind::Error,
+        "error output overrides mutation tool classification");
+    check(classify_actkv_tool_kind("edit_file", "ok updated 3 lines") == ActkvToolKind::Mutation,
+        "successful mutation classified as Mutation");
+    check(classify_actkv_tool_kind("read_file", "contents...") == ActkvToolKind::Read,
+        "read tool classified as Read");
+    const std::vector<ActkvToolMessageRegion> tool_regions{
+        {2 * 64, 3 * 64, ActkvToolKind::Read, "read_file:a.py"},     // page 2 (stale read)
+        {4 * 64, 5 * 64, ActkvToolKind::Error, "edit_file:a.py"},    // page 4 (error)
+        {6 * 64, 7 * 64, ActkvToolKind::Read, "read_file:a.py"},     // page 6 (latest read of a.py)
+        {8 * 64, 9 * 64, ActkvToolKind::Mutation, "edit_file:a.py"}, // page 8 (mutation)
+    };
+    ActkvToolStats stats{};
+    const auto tool_pages = actkv_select_tool_mandatory_pages(
+        tool_regions, /*prompt_pages=*/12, /*prefix=*/2, /*budget=*/100, /*recent=*/1, &stats);
+    check(stats.deduped_reads == 1 && stats.tool_errors == 1 && stats.tool_mutations == 1 &&
+          stats.tool_success == 1, "tool stats reflect error+mutation+deduped read");
+    check(std::find(tool_pages.begin(), tool_pages.end(), 2U) == tool_pages.end() &&
+          std::find(tool_pages.begin(), tool_pages.end(), 4U) != tool_pages.end() &&
+          std::find(tool_pages.begin(), tool_pages.end(), 6U) != tool_pages.end() &&
+          std::find(tool_pages.begin(), tool_pages.end(), 8U) != tool_pages.end(),
+        "stale duplicate read dropped while keeping latest read, error, and mutation");
+    const auto tight_pages = actkv_select_tool_mandatory_pages(
+        tool_regions, /*prompt_pages=*/12, /*prefix=*/9, /*budget=*/10, /*recent=*/1, nullptr);
+    check(tight_pages.empty(), "zero available room never overflows budget");
     std::cout << "ActKV policy/CLI checks: " << (failures ? "FAIL" : "PASS") << '\n';
     return failures ? 1 : 0;
 }

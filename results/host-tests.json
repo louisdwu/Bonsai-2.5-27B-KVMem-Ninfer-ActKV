@@ -1,5 +1,5 @@
 {
-  "started_local_time": "2026-11-27T05:30:53.347708+08:00",
+  "started_local_time": "2026-11-27T06:50:24.695530+08:00",
   "workspace": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV",
   "scope": "CPU policies, native Jinja rendering and shared KVMem tests",
   "cuda_engine_compiled": false,
@@ -73,38 +73,38 @@
     {
       "name": "actkv_policy_test",
       "status": "run",
-      "seconds": 0.0187051
+      "seconds": 0.0192332
     },
     {
       "name": "actkv_render_test",
       "status": "run",
-      "seconds": 0.0241015
+      "seconds": 0.025594
     },
     {
       "name": "kvmem_store_test",
       "status": "run",
-      "seconds": 0.0160283
+      "seconds": 0.0178794
     },
     {
       "name": "memory_contract_test",
       "status": "run",
-      "seconds": 0.0324297
+      "seconds": 0.0345121
     },
     {
       "name": "generated_history_test",
       "status": "run",
-      "seconds": 0.0156562
+      "seconds": 0.0155391
     },
     {
       "name": "query_policy_test",
       "status": "run",
-      "seconds": 0.0181675
+      "seconds": 0.0183942
     },
     {
       "name": "token_options_test",
       "status": "run",
-      "seconds": 0.0189522
+      "seconds": 0.0189847
     }
   ],
-  "completed_local_time": "2026-11-27T05:30:54.448722+08:00"
+  "completed_local_time": "2026-11-27T06:50:25.707275+08:00"
 }
