@@ -82,8 +82,19 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $LogFile = Join-Path $LogDir ("serve-" + $Preset + "-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".log")
 
 Write-Host "Starting $Preset on http://${ListenHost}:${Port} (log: $LogFile)"
-& $ServerExe @CommonArgs @PresetArgs @DiskArgs 2>&1 | Tee-Object -FilePath $LogFile
-$exitCode = $LASTEXITCODE
+$ErrorActionPreference = "Continue"
+$writer = New-Object System.IO.StreamWriter($LogFile, $false, [System.Text.Encoding]::UTF8)
+$writer.AutoFlush = $true
+try {
+    & $ServerExe @CommonArgs @PresetArgs @DiskArgs 2>&1 | ForEach-Object {
+        $line = [string]$_
+        Write-Host $line
+        $writer.WriteLine($line)
+    }
+    $exitCode = $LASTEXITCODE
+} finally {
+    $writer.Dispose()
+}
 if ($exitCode -ne 0) {
     Write-Host "ninfer-serve exited with code $exitCode (see $LogFile)" -ForegroundColor Red
 }
