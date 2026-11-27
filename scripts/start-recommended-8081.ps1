@@ -14,6 +14,17 @@ if ($Port -eq [int]$Settings.existing_service_port_do_not_touch) {
     throw "Port $Port is reserved for the existing protected service; choose a free port such as 8081."
 }
 
+$portBusy = $false
+try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $iar = $tcp.BeginConnect($ListenHost, $Port, $null, $null)
+    if ($iar.AsyncWaitHandle.WaitOne(300, $false) -and $tcp.Connected) { $portBusy = $true }
+    $tcp.Close()
+} catch {}
+if ($portBusy) {
+    throw "Port ${ListenHost}:${Port} is already in use; stop the conflicting process or pass -Port with a free port."
+}
+
 $ServerExe = Join-Path $WorkspaceRoot "build\ninfer-sm75\portable\ninfer-serve.exe"
 if (-not (Test-Path $ServerExe)) {
     throw "Engine binary not found at $ServerExe"
@@ -72,3 +83,8 @@ $LogFile = Join-Path $LogDir ("serve-" + $Preset + "-" + (Get-Date -Format "yyyy
 
 Write-Host "Starting $Preset on http://${ListenHost}:${Port} (log: $LogFile)"
 & $ServerExe @CommonArgs @PresetArgs @DiskArgs 2>&1 | Tee-Object -FilePath $LogFile
+$exitCode = $LASTEXITCODE
+if ($exitCode -ne 0) {
+    Write-Host "ninfer-serve exited with code $exitCode (see $LogFile)" -ForegroundColor Red
+}
+exit $exitCode

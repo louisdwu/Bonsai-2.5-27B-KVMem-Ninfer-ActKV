@@ -28,17 +28,21 @@
 
 ## 二、用什么东西来启动？
 
-直接使用工作区内置启动脚本 [`scripts/start-recommended-8081.ps1`](scripts/start-recommended-8081.ps1)（自动指向只读模型路径 `local.settings.json` 与编译好的 `build\ninfer-sm75\portable\ninfer-serve.exe`）：
+**图形界面直接双击根目录的 [`start-recommended-8081.bat`](start-recommended-8081.bat)**（不要直接双击 `.ps1`：Windows 默认执行策略为 `Restricted`，直接双击 `.ps1` 会立刻闪退）。`.bat` 启动器会自动绕过执行策略、将日志写入 `logs/`，并在显存不足或报错时暂停显示完整原因。
+
+也可以使用终端命令行启动 [`scripts/start-recommended-8081.ps1`](scripts/start-recommended-8081.ps1)（自动指向 `local.settings.json` 只读模型路径与 `build\ninfer-sm75\portable\ninfer-serve.exe`）：
 
 ```powershell
 # 1. 默认推荐启动（actkv-b16k + MTP draft=3 adaptive，监听 http://127.0.0.1:8081/v1）
+.\start-recommended-8081.bat
+# 或等价 PowerShell 命令：
 powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1
 
 # 2. 若需一次性在首条 user 消息传入 >16K 超长文本，切换通用模式 legacy-b16k
-powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1 -Preset legacy-b16k
+.\start-recommended-8081.bat -Preset legacy-b16k
 
 # 3. 若主机内存紧张，追加 SSD 溢出缓存（如 8 GiB）
-powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1 -DiskCacheMiB 8192
+.\start-recommended-8081.bat -DiskCacheMiB 8192
 ```
 
 - **可用预设（`-Preset`）：** `actkv-b16k`（默认首选）、`legacy-b16k`（单轮超大 prompt 备选）、`actkv-b32k`、`legacy-b32k`、`layerwise-b32k`（Host KV 减半至 `~1.71 GB @ 88.5k`，但追问 TTFT 较高且 Decode 约 `106–108 tok/s`）。
