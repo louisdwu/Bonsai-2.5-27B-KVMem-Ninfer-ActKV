@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-11-27T07:45:38.504692+08:00",
+  "abort_and_boundary": {
+    "status": "pass",
+    "aborted_after_s": 0.015,
+    "server_loaded_after_abort": true,
+    "post_abort_r1_finish": "stop",
+    "post_abort_r1_hits": [
+      "PUMA-909",
+      "ZEBRA-101"
+    ],
+    "post_abort_tool_cont_finish": "stop",
+    "post_abort_tool_cont_hit": true,
+    "post_cached_assistant_tool_cont_finish": "stop",
+    "post_cached_assistant_tool_cont_hit": true
+  },
+  "multi_error_and_dedup": {
+    "status": "pass",
+    "turn1_prompt_tokens": 51986.0,
+    "turn1_hits": [
+      "AUTHORITATIVE_V4_COBALT",
+      "QUARTZ-512",
+      "ERR_RECENT_HASH_303",
+      "ERR_RECENT_PERM_404",
+      "MAPLE-8801"
+    ],
+    "turn1_expected": [
+      "AUTHORITATIVE_V4_COBALT",
+      "QUARTZ-512",
+      "ERR_RECENT_HASH_303",
+      "ERR_RECENT_PERM_404",
+      "MAPLE-8801"
+    ],
+    "stale_leaked": false,
+    "turn1_decode_tps": 116.48,
+    "turn2_prompt_tokens": 15621.0,
+    "turn2_hits": [
+      "GRANITE-9920",
+      "AUTHORITATIVE_V4_COBALT",
+      "MAPLE-8801",
+      "ERR_RECENT_PERM_404"
+    ],
+    "turn2_expected": [
+      "GRANITE-9920",
+      "AUTHORITATIVE_V4_COBALT",
+      "MAPLE-8801",
+      "ERR_RECENT_PERM_404"
+    ],
+    "turn2_ttft_s": 25.9577,
+    "turn2_decode_tps": 121.31,
+    "turn2_content_preview": "1. LATE_BEACON = GRANITE-9920\n2. Latest ROUTER_MODE = AUTHORITATIVE_V4_COBALT\n3. TAG = MAPLE-8801\n4. ERR_RECENT_PERM_404 = error code returned by the failed edit to db.py (pool=8), leaving DB_POOL unchanged at QUARTZ-512"
+  },
+  "log_telemetry": {
+    "protect_count": 58,
+    "protect_samples": [
+      "KVMEM_ACTKV_PROTECT pinned_tokens=83 mandatory=11 budget_pages=256 tool_msgs=8 tool_success=1 deduped_reads=3",
+      "KVMEM_ACTKV_PROTECT pinned_tokens=83 mandatory=11 budget_pages=256 tool_msgs=8 tool_success=1 deduped_reads=3",
+      "KVMEM_ACTKV_PROTECT pinned_tokens=83 mandatory=11 budget_pages=256 tool_msgs=8 tool_success=1 deduped_reads=3",
+      "KVMEM_ACTKV_PROTECT pinned_tokens=83 mandatory=11 budget_pages=256 tool_msgs=8 tool_success=1 deduped_reads=3"
+    ],
+    "pressure_count": 52,
+    "replay_skipped_count": 0,
+    "replay_skipped_samples": [],
+    "cold_mandatory_count": 0,
+    "cold_mandatory_samples": []
+  },
+  "status": "pass"
+}

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("actkv-b16k", "legacy-b16k", "legacy-b32k", "layerwise-b32k")]
+    [ValidateSet("actkv-b16k", "legacy-b16k", "actkv-b32k", "legacy-b32k", "layerwise-b32k")]
     [string]$Preset = "actkv-b16k",
     [string]$ListenHost = "127.0.0.1",
     [int]$Port = 8081,
@@ -37,7 +37,8 @@ $CommonArgs = @(
     "--kvmem-gen-reserve", "1024",
     "--prefill-chunk", "512",
     "--spec", "mtp",
-    "--draft-tokens", "3"
+    "--draft-tokens", "3",
+    "--adaptive-mtp"
 )
 
 switch ($Preset) {
@@ -46,6 +47,9 @@ switch ($Preset) {
     }
     "legacy-b16k" {
         $PresetArgs = @("--kvmem-recall-strategy", "legacy", "--kvmem-query-scorer", "page-softmax", "--kvmem-budget", "16384")
+    }
+    "actkv-b32k" {
+        $PresetArgs = @("--kvmem-actkv", "--kvmem-recall-strategy", "legacy", "--kvmem-query-scorer", "page-softmax", "--kvmem-budget", "32768")
     }
     "legacy-b32k" {
         $PresetArgs = @("--kvmem-recall-strategy", "legacy", "--kvmem-query-scorer", "page-softmax", "--kvmem-budget", "32768")

@@ -1,4 +1,18 @@
-﻿diff --git a/include/ninfer/engine_options.h b/include/ninfer/engine_options.h
+diff --git a/apps/cli/options.cpp b/apps/cli/options.cpp
+index de644cf0..2fa54f01 100644
+--- a/apps/cli/options.cpp
++++ b/apps/cli/options.cpp
+@@ -867,6 +867,9 @@ Options parse_arguments(const std::vector<std::string>& arguments,
+         }
+     }
+     product::apply_kvmem_cli_options(memory,options.kvmem);
++    options.kvmem.actkv = retention.actkv;
++    if (options.kvmem.actkv && memory.recall_strategy != kvmem::RecallStrategy::Legacy)
++        throw std::invalid_argument("--kvmem-actkv currently requires legacy recall");
+     options.kvmem.layerwise.metadata_bytes = retention.metadata_bytes;
+     options.kvmem.checkpoint_target = retention.target;
+     options.kvmem.layerwise_unique_query_anchor = retention.query_anchor;
+diff --git a/include/ninfer/engine_options.h b/include/ninfer/engine_options.h
 index 989b3ae2..5c93d931 100644
 --- a/include/ninfer/engine_options.h
 +++ b/include/ninfer/engine_options.h
@@ -502,3 +516,74 @@ index 52ccc976..8db45f9b 100644
      score_memory_query(sequence,window.query_required,&checkpoint);
      std::vector<uint32_t> candidates;
      std::vector<double> scores;
+diff --git a/src/product/kvmem_cli_options.h b/src/product/kvmem_cli_options.h
+index bf5ce466..988b238a 100644
+--- a/src/product/kvmem_cli_options.h
++++ b/src/product/kvmem_cli_options.h
+@@ -10,6 +10,7 @@ namespace ninfer::product {
+ // The shared parser validates finite worker-independent resource values. Resolve
+ // NInfer's model-dependent auto setting separately after parsing all arguments.
+ struct NativeRetentionOptions {
++    bool actkv = false;
+     std::uint64_t metadata_bytes = 0;
+     std::uint32_t target = kDefaultLayerwiseCheckpointTarget;
+     bool query_anchor = false;
+@@ -21,6 +22,11 @@ struct NativeRetentionOptions {
+ 
+     template<class Need>
+     bool parse(const std::string& arg, const Need& need, kvmem::CliOptions& memory) {
++        if (arg == "--kvmem-actkv") {
++            actkv = true;
++            memory.auxiliary_set = true;
++            return true;
++        }
+         if (arg == "--kvmem-re-rope" || arg == "--kvmem-re-rope-source" ||
+             arg == "--kvmem-re-rope-reuse-limit") {
+             if (arg == "--kvmem-re-rope-source") {
+diff --git a/src/runtime/engine/model_instance.cpp b/src/runtime/engine/model_instance.cpp
+index 9a561a28..412b7b5c 100644
+--- a/src/runtime/engine/model_instance.cpp
++++ b/src/runtime/engine/model_instance.cpp
+@@ -397,6 +397,12 @@ EngineOptions normalize_engine_options(EngineOptions options) {
+         // The native Program owns per-row feedback and stable Graph capture
+         // storage. Preserve the requested eager/Graph execution policy.
+     }
++    if (options.kvmem.actkv && (!options.kvmem.selected_tokens ||
++        options.kvmem.recall_strategy != kvmem::RecallStrategy::Legacy))
++        throw std::invalid_argument("ActKV currently requires enabled legacy KVMem recall");
++    if (options.kvmem.actkv)
++        publish_diagnostic(options.diagnostic_observer, DiagnosticLevel::Info,
++            "KVMEM_ACTKV action_query=1 full_task_retention=1 adaptive_budget=0 experimental=1");
+     const bool activation_ssd = options.kvmem.recall_strategy == kvmem::RecallStrategy::Layerwise &&
+         options.kvmem.layerwise.activation_disk_bytes != 0;
+     if ((options.kvmem.disk_bytes && options.kvmem.disk_path.empty()) ||
+@@ -777,6 +783,7 @@ ModelInstance::ModelInstance(std::unique_ptr<models::qwen3_5::Model> source,
+            .thinking_budget_message  = options.thinking_budget_message,
+            .ngram_sources_enabled    = options.speculative.ngram_draft_tokens != 0,
+            .ngram_archive_enabled    = options.speculative.ngram_archive_bytes != 0,
++           .actkv                    = options.kvmem.actkv,
+            .automatic_long_anchors =
+                options.context_cache.automatic_long_anchors
+                    ? options.context_cache.max_long_anchors_per_continuation.value_or(0U)
+diff --git a/src/serve/serve_options.cpp b/src/serve/serve_options.cpp
+index eb712a33..b70754f5 100644
+--- a/src/serve/serve_options.cpp
++++ b/src/serve/serve_options.cpp
+@@ -237,6 +237,7 @@ std::string serve_usage_text(const char* argv0) {
+            "  --kvmem-query-replay-max-tokens N  complete Query replay cap (default 0: unlimited)\n"
+             "  --kvmem-query-scorer NAME    page-softmax (default) | meanq-cosine\n"
+             "  --kvmem-score-agg MODE       mean | max (default: page-softmax mean, cosine max)\n"
++            "  --kvmem-actkv               experimental action Query + full task retention (legacy only)\n"
+             "  --kvmem-lrfu / --no-kvmem-lrfu  Query history (default on only for cosine)\n"
+             "  --kvmem-lrfu-lambda X        history decay in [0,1] (default 0.5)\n"
+             "  --kvmem-lrfu-top-frac X      history hit fraction in (0,1] (default 0.9)\n"
+@@ -2003,6 +2004,9 @@ ServeOptions parse_serve_arguments(bool artifact_given, const std::vector<std::s
+         memory.layerwise_mtp_history==kvmem::LayerwiseMtpHistory::Unspecified)
+         memory.layerwise_mtp_history=kvmem::LayerwiseMtpHistory::FirstLayer;
+     product::apply_kvmem_cli_options(memory, options.kvmem);
++    options.kvmem.actkv = retention.actkv;
++    if (options.kvmem.actkv && memory.recall_strategy != kvmem::RecallStrategy::Legacy)
++        throw std::invalid_argument("--kvmem-actkv currently requires legacy recall");
+     options.kvmem.layerwise.metadata_bytes = retention.metadata_bytes;
+     options.kvmem.checkpoint_target = retention.target;
+     options.kvmem.layerwise_unique_query_anchor = retention.query_anchor;

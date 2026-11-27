@@ -1,0 +1,776 @@
+{
+  "stage": "G4",
+  "timestamp": "2026-11-27T09:09:35.865721+08:00",
+  "repeats": 3,
+  "long_tokens_target": 45000,
+  "arms": {
+    "orig-mtp-d3": {
+      "booted_max_contexts": [
+        65536,
+        65536,
+        65536
+      ],
+      "kv_capacity_tokens": [
+        125056,
+        125056,
+        125056
+      ],
+      "short_summary": {
+        "pass_count": 0,
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 1.3568,
+          "min": 1.3506,
+          "max": 1.6619
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 138.72,
+          "min": 112.69,
+          "max": 138.87
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.7619,
+          "min": 0.7619,
+          "max": 0.7619
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 10737.0,
+          "min": 10643.0,
+          "max": 10737.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 3,
+        "recall": {
+          "n": 3,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 46.4288,
+          "min": 46.2996,
+          "max": 54.5039
+        },
+        "cold_prefill_tps": {
+          "n": 3,
+          "median": 1019.18,
+          "min": 868.17,
+          "max": 1022.02
+        },
+        "followup_ttft_s": {
+          "n": 3,
+          "median": 0.1911,
+          "min": 0.1779,
+          "max": 0.2101
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 115.88,
+          "min": 65.27,
+          "max": 115.96
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.802,
+          "min": 0.802,
+          "max": 0.802
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 10736.0,
+          "min": 10671.0,
+          "max": 10737.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 65536,
+          "kv_capacity_tokens": 125056,
+          "short": {
+            "ok": false,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.6619,
+            "cold_prefill_tps": 1038.66,
+            "cold_decode_tps": 81.11,
+            "cold_mtp_accept": 0.551,
+            "followup_median_ttft_s": 0.1555,
+            "followup_median_decode_tps": 112.69,
+            "followup_median_mtp_accept": 0.7619,
+            "peak_vram_used_mib": 10643
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.5039,
+            "cold_prefill_tps": 868.17,
+            "cold_decode_tps": 60.04,
+            "cold_mtp_accept": 0.6552,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.2101,
+            "followup_median_decode_tps": 65.27,
+            "followup_median_mtp_accept": 0.802,
+            "host_kv_bytes": 4443013120,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10671
+          }
+        },
+        {
+          "rep": 2,
+          "booted_max_context": 65536,
+          "kv_capacity_tokens": 125056,
+          "short": {
+            "ok": false,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.3506,
+            "cold_prefill_tps": 1277.63,
+            "cold_decode_tps": 115.9,
+            "cold_mtp_accept": 0.551,
+            "followup_median_ttft_s": 0.123,
+            "followup_median_decode_tps": 138.87,
+            "followup_median_mtp_accept": 0.7619,
+            "peak_vram_used_mib": 10737
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 46.2996,
+            "cold_prefill_tps": 1022.02,
+            "cold_decode_tps": 105.78,
+            "cold_mtp_accept": 0.6552,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.1779,
+            "followup_median_decode_tps": 115.96,
+            "followup_median_mtp_accept": 0.802,
+            "host_kv_bytes": 4443013120,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10737
+          }
+        },
+        {
+          "rep": 3,
+          "booted_max_context": 65536,
+          "kv_capacity_tokens": 125056,
+          "short": {
+            "ok": false,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.3568,
+            "cold_prefill_tps": 1271.94,
+            "cold_decode_tps": 115.71,
+            "cold_mtp_accept": 0.551,
+            "followup_median_ttft_s": 0.1234,
+            "followup_median_decode_tps": 138.72,
+            "followup_median_mtp_accept": 0.7619,
+            "peak_vram_used_mib": 10737
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 46.4288,
+            "cold_prefill_tps": 1019.18,
+            "cold_decode_tps": 105.85,
+            "cold_mtp_accept": 0.6552,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.1911,
+            "followup_median_decode_tps": 115.88,
+            "followup_median_mtp_accept": 0.802,
+            "host_kv_bytes": 4443013120,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10736
+          }
+        }
+      ]
+    },
+    "orig-no-mtp": {
+      "booted_max_contexts": [
+        131072,
+        131072,
+        131072
+      ],
+      "kv_capacity_tokens": [
+        171776,
+        171776,
+        171776
+      ],
+      "short_summary": {
+        "pass_count": 3,
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 1.3438,
+          "min": 1.3427,
+          "max": 1.35
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 51.95,
+          "min": 51.89,
+          "max": 51.98
+        },
+        "followup_mtp_accept": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 10925.0,
+          "min": 10902.0,
+          "max": 10944.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 3,
+        "recall": {
+          "n": 3,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 45.3254,
+          "min": 45.2987,
+          "max": 45.3273
+        },
+        "cold_prefill_tps": {
+          "n": 3,
+          "median": 1043.99,
+          "min": 1043.96,
+          "max": 1044.59
+        },
+        "followup_ttft_s": {
+          "n": 3,
+          "median": 0.1771,
+          "min": 0.177,
+          "max": 0.1774
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 43.67,
+          "min": 43.66,
+          "max": 43.69
+        },
+        "followup_mtp_accept": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 10944.0,
+          "min": 10902.0,
+          "max": 10944.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 171776,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.3427,
+            "cold_prefill_tps": 1284.83,
+            "cold_decode_tps": 52.09,
+            "cold_mtp_accept": null,
+            "followup_median_ttft_s": 0.1233,
+            "followup_median_decode_tps": 51.98,
+            "followup_median_mtp_accept": null,
+            "peak_vram_used_mib": 10902
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 45.2987,
+            "cold_prefill_tps": 1044.59,
+            "cold_decode_tps": 43.67,
+            "cold_mtp_accept": null,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.177,
+            "followup_median_decode_tps": 43.69,
+            "followup_median_mtp_accept": null,
+            "host_kv_bytes": 4241162240,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10902
+          }
+        },
+        {
+          "rep": 2,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 171776,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.3438,
+            "cold_prefill_tps": 1283.85,
+            "cold_decode_tps": 52.11,
+            "cold_mtp_accept": null,
+            "followup_median_ttft_s": 0.126,
+            "followup_median_decode_tps": 51.89,
+            "followup_median_mtp_accept": null,
+            "peak_vram_used_mib": 10925
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 45.3273,
+            "cold_prefill_tps": 1043.96,
+            "cold_decode_tps": 43.66,
+            "cold_mtp_accept": null,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.1771,
+            "followup_median_decode_tps": 43.66,
+            "followup_median_mtp_accept": null,
+            "host_kv_bytes": 4241162240,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10944
+          }
+        },
+        {
+          "rep": 3,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 171776,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.35,
+            "cold_prefill_tps": 1277.84,
+            "cold_decode_tps": 52.12,
+            "cold_mtp_accept": null,
+            "followup_median_ttft_s": 0.1233,
+            "followup_median_decode_tps": 51.95,
+            "followup_median_mtp_accept": null,
+            "peak_vram_used_mib": 10944
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 45.3254,
+            "cold_prefill_tps": 1043.99,
+            "cold_decode_tps": 43.65,
+            "cold_mtp_accept": null,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.1774,
+            "followup_median_decode_tps": 43.67,
+            "followup_median_mtp_accept": null,
+            "host_kv_bytes": 4241162240,
+            "history_restored_bytes": 0,
+            "peak_vram_used_mib": 10944
+          }
+        }
+      ]
+    },
+    "ported-legacy-mtp3-b16k": {
+      "booted_max_contexts": [
+        131072,
+        131072,
+        131072
+      ],
+      "kv_capacity_tokens": [
+        17408,
+        17408,
+        17408
+      ],
+      "short_summary": {
+        "pass_count": 3,
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 1.5283,
+          "min": 1.5162,
+          "max": 1.5303
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 121.22,
+          "min": 121.2,
+          "max": 121.56
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 8786.0,
+          "min": 8786.0,
+          "max": 8786.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 3,
+        "recall": {
+          "n": 3,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 54.6355,
+          "min": 54.4191,
+          "max": 54.874
+        },
+        "cold_prefill_tps": {
+          "n": 3,
+          "median": 866.42,
+          "min": 862.78,
+          "max": 869.87
+        },
+        "followup_ttft_s": {
+          "n": 3,
+          "median": 0.7027,
+          "min": 0.7023,
+          "max": 0.7055
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 126.22,
+          "min": 125.96,
+          "max": 126.36
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.7963,
+          "min": 0.7963,
+          "max": 0.7963
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 8786.0,
+          "min": 8782.0,
+          "max": 8786.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5162,
+            "cold_prefill_tps": 1139.12,
+            "cold_decode_tps": 113.89,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2136,
+            "followup_median_decode_tps": 121.2,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8786
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.4191,
+            "cold_prefill_tps": 869.87,
+            "cold_decode_tps": 112.32,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7027,
+            "followup_median_decode_tps": 125.96,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8786
+          }
+        },
+        {
+          "rep": 2,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5283,
+            "cold_prefill_tps": 1130.31,
+            "cold_decode_tps": 113.22,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2133,
+            "followup_median_decode_tps": 121.56,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8786
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.6355,
+            "cold_prefill_tps": 866.42,
+            "cold_decode_tps": 112.2,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7023,
+            "followup_median_decode_tps": 126.36,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8786
+          }
+        },
+        {
+          "rep": 3,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5303,
+            "cold_prefill_tps": 1128.55,
+            "cold_decode_tps": 113.26,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2148,
+            "followup_median_decode_tps": 121.22,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8786
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.874,
+            "cold_prefill_tps": 862.78,
+            "cold_decode_tps": 112.27,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7055,
+            "followup_median_decode_tps": 126.22,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8782
+          }
+        }
+      ]
+    },
+    "ported-actkv-ps-mtp3-b16k": {
+      "booted_max_contexts": [
+        131072,
+        131072,
+        131072
+      ],
+      "kv_capacity_tokens": [
+        17408,
+        17408,
+        17408
+      ],
+      "short_summary": {
+        "pass_count": 3,
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 1.5309,
+          "min": 1.5278,
+          "max": 1.5466
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 121.3,
+          "min": 119.98,
+          "max": 121.48
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.7231,
+          "min": 0.7231,
+          "max": 0.7231
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 8854.0,
+          "min": 8854.0,
+          "max": 8865.0
+        }
+      },
+      "long_summary": {
+        "pass_count": 3,
+        "recall": {
+          "n": 3,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "cold_ttft_s": {
+          "n": 3,
+          "median": 54.6026,
+          "min": 54.5421,
+          "max": 54.6247
+        },
+        "cold_prefill_tps": {
+          "n": 3,
+          "median": 866.94,
+          "min": 866.63,
+          "max": 867.93
+        },
+        "followup_ttft_s": {
+          "n": 3,
+          "median": 0.7094,
+          "min": 0.7049,
+          "max": 0.7184
+        },
+        "followup_decode_tps": {
+          "n": 3,
+          "median": 126.16,
+          "min": 125.8,
+          "max": 126.37
+        },
+        "followup_mtp_accept": {
+          "n": 3,
+          "median": 0.7963,
+          "min": 0.7963,
+          "max": 0.7963
+        },
+        "peak_vram_used_mib": {
+          "n": 3,
+          "median": 8855.0,
+          "min": 8854.0,
+          "max": 8865.0
+        },
+        "errors": []
+      },
+      "runs": [
+        {
+          "rep": 1,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5466,
+            "cold_prefill_tps": 1128.19,
+            "cold_decode_tps": 113.22,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2163,
+            "followup_median_decode_tps": 119.98,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8865
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.5421,
+            "cold_prefill_tps": 867.93,
+            "cold_decode_tps": 112.3,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7184,
+            "followup_median_decode_tps": 125.8,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8865
+          }
+        },
+        {
+          "rep": 2,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5309,
+            "cold_prefill_tps": 1128.55,
+            "cold_decode_tps": 113.31,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2152,
+            "followup_median_decode_tps": 121.48,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8854
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.6026,
+            "cold_prefill_tps": 866.94,
+            "cold_decode_tps": 112.23,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7094,
+            "followup_median_decode_tps": 126.37,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8854
+          }
+        },
+        {
+          "rep": 3,
+          "booted_max_context": 131072,
+          "kv_capacity_tokens": 17408,
+          "short": {
+            "ok": true,
+            "cold_prompt_tokens": 1721.0,
+            "cold_ttft_s": 1.5278,
+            "cold_prefill_tps": 1130.76,
+            "cold_decode_tps": 113.33,
+            "cold_mtp_accept": 0.5486,
+            "followup_median_ttft_s": 0.2152,
+            "followup_median_decode_tps": 121.3,
+            "followup_median_mtp_accept": 0.7231,
+            "peak_vram_used_mib": 8854
+          },
+          "long": {
+            "status": "pass",
+            "error": null,
+            "cold_prompt_tokens": 47281.0,
+            "cold_ttft_s": 54.6247,
+            "cold_prefill_tps": 866.63,
+            "cold_decode_tps": 112.23,
+            "cold_mtp_accept": 0.6493,
+            "recall": 1.0,
+            "stale_leaked": false,
+            "followup_failures": 0,
+            "followup_median_ttft_s": 0.7049,
+            "followup_median_decode_tps": 126.16,
+            "followup_median_mtp_accept": 0.7963,
+            "host_kv_bytes": 1882675200,
+            "history_restored_bytes": 10957291520,
+            "peak_vram_used_mib": 8855
+          }
+        }
+      ]
+    }
+  }
+}

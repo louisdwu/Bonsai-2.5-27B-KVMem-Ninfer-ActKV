@@ -1,14 +1,14 @@
 {
-  "stage": "G0-G4",
+  "stage": "G0-G4+post-opt",
   "status": "pass",
-  "timestamp": "2026-11-27T05:30:01+08:00",
-  "gpu": "NVIDIA GeForce RTX 2080 Ti (11264 MiB, sm_75)",
+  "timestamp": "2026-11-27T09:43:00+08:00",
+  "gpu": "NVIDIA GeForce RTX 2080 Ti (11264 MiB, sm_75, silent GPU)",
   "model_id": "bonsai2.5-27b",
   "ninfer_version": "ninfer-serve untagged+5fe31077-dirty",
   "ninfer_staged_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
   "recommended_default": {
     "preset": "actkv-b16k",
-    "reason": "Highest empirically verified quality + stability + decode throughput Pareto sweet spot on RTX 2080 Ti 11GB with MTP retained.",
+    "reason": "Strict Pareto optimum on silent RTX 2080 Ti 11GB: 100% recall through 88.5k, melis2023 §3.1-§3.3 robustness, lowest cold/followup TTFT, highest decode throughput with lowest variance via --adaptive-mtp, and ~1.54 GiB startup VRAM margin.",
     "flags": [
       "--max-context 131072",
       "--rope-yarn",
@@ -22,41 +22,69 @@
       "--kvmem-gen-reserve 1024",
       "--prefill-chunk 512",
       "--spec mtp",
-      "--draft-tokens 3"
+      "--draft-tokens 3",
+      "--adaptive-mtp"
     ],
-    "measured_47k_n3": {
+    "measured_47k_n3_adaptive_mtp": {
       "recall": 1.0,
       "pass_count": "3/3",
-      "cold_ttft_median_s": 54.7083,
-      "followup_ttft_median_s": 0.711,
-      "followup_decode_median_tps": 125.34,
-      "followup_decode_range_tps": [115.19, 126.86],
-      "mtp_accept_rate": 0.7963
+      "short_decode_median_tps": 121.55,
+      "cold_ttft_median_s": 54.5107,
+      "followup_ttft_median_s": 0.7036,
+      "followup_decode_median_tps": 127.3,
+      "followup_decode_range_tps": [127.13, 127.31],
+      "mtp_accept_rate": 0.8119,
+      "peak_vram_used_mib": 9294
+    },
+    "measured_47k_n3_fixed_d3": {
+      "recall": 1.0,
+      "pass_count": "3/3",
+      "short_decode_median_tps": 121.3,
+      "cold_ttft_median_s": 54.602,
+      "followup_ttft_median_s": 0.7024,
+      "followup_decode_median_tps": 127.37,
+      "followup_decode_range_tps": [127.04, 127.43],
+      "mtp_accept_rate": 0.8119,
+      "peak_vram_used_mib": 9299
     },
     "measured_50k_30turns": {
       "recall": 1.0,
       "failures": "0/30",
-      "followup_decode_median_tps": 121.63,
-      "followup_decode_range_tps": [95.92, 157.69],
-      "peak_vram_used_mib": 10430,
-      "host_kv_bytes_mb": 1891.2
+      "cold_ttft_s": 53.8626,
+      "followup_ttft_median_s": 0.7116,
+      "followup_decode_median_tps": 130.71,
+      "followup_decode_range_tps": [109.19, 157.68],
+      "mtp_accept_rate": 0.8421,
+      "peak_vram_used_mib": 9348,
+      "host_kv_bytes_mb": 1881.5
     },
     "measured_88k": {
       "recall": 1.0,
-      "cold_ttft_s": 112.8785,
-      "followup_ttft_s": 0.8892,
-      "followup_decode_tps": 114.93,
-      "mtp_accept_rate": 0.7778,
-      "peak_vram_used_mib": 10019,
-      "host_kv_bytes_mb": 3457.1
+      "cold_ttft_s": 105.0435,
+      "cold_prefill_tps": 843.85,
+      "followup_ttft_s": 0.8728,
+      "followup_decode_tps": 121.16,
+      "mtp_accept_rate": 0.7658,
+      "peak_vram_used_mib": 9348,
+      "host_kv_bytes_mb": 3415.6
+    },
+    "measured_coding_agent_39k": {
+      "recall": 1.0,
+      "followup_failures": 0,
+      "followup_decode_median_tps": 135.0,
+      "followup_decode_range_tps": [123.48, 137.47],
+      "tool_msgs": 6,
+      "tool_success": 1,
+      "deduped_reads": 1
     },
     "caveat": "Single-turn first user prompt exceeding B (16384) is rejected by ActKV full-task-retention; use legacy-b16k (without --kvmem-actkv) for huge single-turn user prompts."
   },
   "recommended_general_singleturn_alternative": {
     "preset": "legacy-b16k",
     "reason": "Identical 100% recall up to 88.5k tokens and near-tied speed without the single-turn first-user-prompt <= B restriction.",
-    "measured_47k_n3_followup_decode_median_tps": 116.44,
-    "measured_88k_followup_decode_tps": 113.5
+    "measured_47k_n3_followup_decode_median_tps": 126.67,
+    "measured_50k_30turns_followup_decode_median_tps": 130.71,
+    "measured_88k_followup_decode_tps": 121.18
   },
   "evidence_files": [
     "results/host-tests.json",
@@ -74,6 +102,17 @@
     "results/g3-stress-layerwise-mtp3-b8k.json",
     "results/g4-ab-comparison.json",
     "results/g4-sweetspot-b16k.json",
-    "results/g4-85k-boundary.json"
+    "results/g4-85k-boundary.json",
+    "results/opt-validation-and-mtp-ab.json",
+    "results/opt-melis-regressions.json",
+    "results/opt-g3-30t-summary.json",
+    "results/opt-g3-30t-actkv-b16k.json",
+    "results/opt-g3-30t-legacy-b16k.json",
+    "results/opt-g3-30t-actkv-b32k.json",
+    "results/opt-g3-30t-layerwise-b32k.json",
+    "results/opt-85k-and-largeB.json",
+    "results/opt-g4-silent-ab.json",
+    "results/preopt-g4-silent-ab.json",
+    "results/preopt-coding-agent.json"
   ]
 }

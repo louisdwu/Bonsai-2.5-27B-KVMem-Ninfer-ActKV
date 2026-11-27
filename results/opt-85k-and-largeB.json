@@ -1,0 +1,181 @@
+{
+  "timestamp": "2026-11-27T08:01:17.802179+08:00",
+  "arms": {
+    "actkv-b16k": {
+      "booted": true,
+      "kv_capacity_tokens": 17408,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 105.0435,
+        "cold_prefill_tps": 843.85,
+        "cold_decode_tps": 118.82,
+        "cold_mtp_accept": 0.7047,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 0.8728,
+        "followup_median_decode_tps": 121.16,
+        "followup_median_mtp_accept": 0.7658,
+        "host_kv_bytes": 3415623680,
+        "history_restored_bytes": 24020254720,
+        "peak_vram_used_mib": 9348
+      }
+    },
+    "legacy-b16k": {
+      "booted": true,
+      "kv_capacity_tokens": 17408,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 105.3905,
+        "cold_prefill_tps": 841.13,
+        "cold_decode_tps": 121.94,
+        "cold_mtp_accept": 0.7131,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 0.8595,
+        "followup_median_decode_tps": 121.18,
+        "followup_median_mtp_accept": 0.7658,
+        "host_kv_bytes": 3416842240,
+        "history_restored_bytes": 24020254720,
+        "peak_vram_used_mib": 9348
+      }
+    },
+    "actkv-b24k": {
+      "booted": true,
+      "kv_capacity_tokens": 25600,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 117.5878,
+        "cold_prefill_tps": 753.71,
+        "cold_decode_tps": 113.68,
+        "cold_mtp_accept": 0.6929,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 0.9411,
+        "followup_median_decode_tps": 117.49,
+        "followup_median_mtp_accept": 0.7757,
+        "host_kv_bytes": 3416842240,
+        "history_restored_bytes": 32286965760,
+        "peak_vram_used_mib": 9500
+      }
+    },
+    "legacy-b24k": {
+      "booted": true,
+      "kv_capacity_tokens": 25600,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 117.5733,
+        "cold_prefill_tps": 753.8,
+        "cold_decode_tps": 115.91,
+        "cold_mtp_accept": 0.7306,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 0.9308,
+        "followup_median_decode_tps": 118.83,
+        "followup_median_mtp_accept": 0.7921,
+        "host_kv_bytes": 3416842240,
+        "history_restored_bytes": 32286965760,
+        "peak_vram_used_mib": 9500
+      }
+    },
+    "actkv-b32k": {
+      "booted": true,
+      "kv_capacity_tokens": 33792,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 127.517,
+        "cold_prefill_tps": 694.99,
+        "cold_decode_tps": 107.2,
+        "cold_mtp_accept": 0.7047,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 0.996,
+        "followup_median_decode_tps": 112.3,
+        "followup_median_mtp_accept": 0.7742,
+        "host_kv_bytes": 3415623680,
+        "history_restored_bytes": 38058065920,
+        "peak_vram_used_mib": 9652
+      }
+    },
+    "legacy-b32k": {
+      "booted": true,
+      "kv_capacity_tokens": 33792,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 127.5185,
+        "cold_prefill_tps": 694.98,
+        "cold_decode_tps": 107.21,
+        "cold_mtp_accept": 0.6825,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 1.013,
+        "followup_median_decode_tps": 109.23,
+        "followup_median_mtp_accept": 0.7547,
+        "host_kv_bytes": 3416842240,
+        "history_restored_bytes": 38058065920,
+        "peak_vram_used_mib": 9652
+      }
+    },
+    "layerwise-b32k": {
+      "booted": true,
+      "kv_capacity_tokens": 33792,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 109.3916,
+        "cold_prefill_tps": 910.13,
+        "cold_decode_tps": 111.01,
+        "cold_mtp_accept": 0.7565,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 1.8781,
+        "followup_median_decode_tps": 108.3,
+        "followup_median_mtp_accept": 0.7647,
+        "host_kv_bytes": 1713295360,
+        "history_restored_bytes": 0,
+        "peak_vram_used_mib": 9512
+      }
+    },
+    "actkv-b40k": {
+      "booted": true,
+      "kv_capacity_tokens": 41984,
+      "result": {
+        "status": "pass",
+        "error": null,
+        "cold_prompt_tokens": 88542.0,
+        "cold_ttft_s": 135.1872,
+        "cold_prefill_tps": 655.52,
+        "cold_decode_tps": 100.97,
+        "cold_mtp_accept": 0.6692,
+        "recall": 1.0,
+        "stale_leaked": false,
+        "followup_failures": 0,
+        "followup_median_ttft_s": 1.1034,
+        "followup_median_decode_tps": 102.94,
+        "followup_median_mtp_accept": 0.7376,
+        "host_kv_bytes": 3416842240,
+        "history_restored_bytes": 41333555200,
+        "peak_vram_used_mib": 9743
+      }
+    }
+  }
+}

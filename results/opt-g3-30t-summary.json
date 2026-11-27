@@ -1,0 +1,61 @@
+{
+  "timestamp": "2026-11-27T07:48:59.194161+08:00",
+  "arms": {
+    "actkv-b16k": {
+      "status": "pass",
+      "kv_capacity_tokens": 17408,
+      "recall": 1.0,
+      "failures": 0,
+      "cold_ttft_s": 53.8626,
+      "median_ttft_s": 0.7116,
+      "median_decode_tps": 130.71,
+      "min_decode_tps": 109.19,
+      "max_decode_tps": 157.68,
+      "median_mtp_accept_rate": 0.8421,
+      "peak_vram_used_mib": 9348,
+      "host_kv_bytes": 1881456640
+    },
+    "legacy-b16k": {
+      "status": "pass",
+      "kv_capacity_tokens": 17408,
+      "recall": 1.0,
+      "failures": 0,
+      "cold_ttft_s": 54.2588,
+      "median_ttft_s": 0.7064,
+      "median_decode_tps": 130.71,
+      "min_decode_tps": 111.56,
+      "max_decode_tps": 161.08,
+      "median_mtp_accept_rate": 0.8421,
+      "peak_vram_used_mib": 9348,
+      "host_kv_bytes": 1882675200
+    },
+    "actkv-b32k": {
+      "status": "pass",
+      "kv_capacity_tokens": 33792,
+      "recall": 1.0,
+      "failures": 0,
+      "cold_ttft_s": 59.5046,
+      "median_ttft_s": 0.8742,
+      "median_decode_tps": 120.96,
+      "min_decode_tps": 102.72,
+      "max_decode_tps": 151.07,
+      "median_mtp_accept_rate": 0.7982,
+      "peak_vram_used_mib": 9652,
+      "host_kv_bytes": 1891205120
+    },
+    "layerwise-b32k": {
+      "status": "pass",
+      "kv_capacity_tokens": 33792,
+      "recall": 1.0,
+      "failures": 0,
+      "cold_ttft_s": 52.0805,
+      "median_ttft_s": 1.3346,
+      "median_decode_tps": 113.66,
+      "min_decode_tps": 102.1,
+      "max_decode_tps": 121.56,
+      "median_mtp_accept_rate": 0.8276,
+      "peak_vram_used_mib": 9512,
+      "host_kv_bytes": 972410880
+    }
+  }
+}

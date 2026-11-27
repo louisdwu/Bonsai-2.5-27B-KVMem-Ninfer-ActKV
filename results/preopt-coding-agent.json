@@ -1,0 +1,35 @@
+{
+  "status": "pass",
+  "hits": [
+    "ERR_LINE_42_CHECKSUM_MISMATCH",
+    "900",
+    "r9",
+    "LARK-4402",
+    "KESTREL-5521",
+    "ORIOLE-8814"
+  ],
+  "expected": [
+    "ERR_LINE_42_CHECKSUM_MISMATCH",
+    "900",
+    "r9",
+    "LARK-4402",
+    "KESTREL-5521",
+    "ORIOLE-8814"
+  ],
+  "recall": 1.0,
+  "cold_prompt_tokens": 39148.0,
+  "cold_ttft_s": 53.505,
+  "cold_decode_tps": 115.24,
+  "followup_failures": 0,
+  "followup_decode_tps": [
+    122.66,
+    129.45,
+    134.81,
+    134.4,
+    132.43,
+    132.12,
+    137.2,
+    131.03
+  ],
+  "content": "1. **First edit_file failure:** `ERR_LINE_42_CHECKSUM_MISMATCH: expected rev=r8 but got rev=r9` — the edit was based on a stale revision (r8), but the file had already advanced to rev=r9, so the checksum/revision check rejected it.\n\n2. **Latest authoritative values in `src/auth_guard.py`** (verified by re-read after the failure):\n   - `TOKEN_TTL = 900`\n   - `REV = r9`\n\n3. **COMMIT_TAG from the successful edit:** `LARK-4402` (patch applied: `ENABLE_STRICT_AUD=true`).\n\n4. **Shard identifiers:**\n   - `TELEM_CODE = KESTREL-5521` (from `logs/telemetry_2.log`)\n   - `VAULT_SHARD = ORIOLE-8814` (from `logs/telemetry_3.log`)"
+}
