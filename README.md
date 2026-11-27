@@ -1,68 +1,120 @@
 # Bonsai 2.5 · RTX 2080 Ti 11GB KVMem / ActKV 实验
 
-**项目目标：** 在 **RTX 2080 Ti 11GB** 上，让当前 Bonsai 2.5 27B PQ2_0 NInfer v3 模型通过 `KVMem+Ninfer+ActKV` 跑出**实测综合效果最好**的配置，同时评估尽可能保留 MTP。不是为了单纯得到最大的上下文数字；优先确保跨文件/跨轮回答正确、历史召回可验证、运行稳定，再比较上下文容量、速度和资源开销。
+**项目目标：** 在 **RTX 2080 Ti 11GB** 上，让当前 Bonsai 2.5 27B PQ2_0 NInfer v3 模型通过 `KVMem+Ninfer+ActKV` 跑出**实测综合效果最好**的配置，并尽可能保留 MTP 投机解码速度。优先保证跨文件/跨轮召回正确性与长对话稳定性，再综合权衡上下文容量、吞吐与显存/内存开销。
 
-> 这是一个隔离的移植/测试工作区。`KVMem+Ninfer+ActKV` 按用户提出的目标术语原样保留。完成源码准备不等于移植功能已实现，也不等于兼容性、质量或性能验收通过。
+> 当前状态：**G0–G4 与静默 GPU 优化前/后全面 A/B、melis2023 §3.1–§3.3 回归均已通过**（详见 [docs/G4-实测对比与最优配置建议.md](docs/G4-实测对比与最优配置建议.md) 与 [results/final-recommendation.json](results/final-recommendation.json)）。
 
-## 当前阶段
+---
 
-已在独立目录准备 KVMem/NInfer 固定版本源码和五个补丁；预期 NInfer tree 为 `72b409bdda5a39466c5f519f7b994d5a8fc45432`。**尚未**完成自定义 ActKV 差异移植、编译、加载当前模型、GPU 测试或基准对比。详细阶段和通过条件见 [`docs/移植目标与验收标准.md`](docs/移植目标与验收标准.md)；源码状态见 [`results/source-preparation.json`](results/source-preparation.json)。
+## 一、现在什么参数最好？（默认推荐）
 
-## 操作边界
+静默 GPU（无游戏/无视频转码）多组 A/B 实测证明，综合表现最优的配置为 **`actkv-b16k` + `--spec mtp --draft-tokens 3 --adaptive-mtp`**：
+
+- **核心参数：**
+  ```text
+  --max-context 131072 --rope-yarn --kv-dtype rk4v4 --gdn-state-fp16
+  --kvmem --kvmem-actkv --kvmem-recall-strategy legacy --kvmem-query-scorer page-softmax
+  --kvmem-budget 16384 --kvmem-gen-reserve 1024 --prefill-chunk 512
+  --spec mtp --draft-tokens 3 --adaptive-mtp
+  ```
+- **为什么这套最好（Pareto 最优）：**
+  1. **为什么选 `B=16384` 而不是 `24576 / 32768 / 40960`？** 静默 GPU 虽能稳定启动并跑通 `B=40960`，但增大 `B` 会让每步注意力带宽与 Host↔GPU 换页量翻倍，导致 `88.5k` 压力下冷 TTFT 从 `105.0s` 慢到 `135.2s`、追问 TTFT 从 `0.87s` 慢到 `1.10s`、Decode 从 `121.2 tok/s` 降到 `102.9 tok/s`，而 `B=16384` 在保持 **100% 召回** 的同时全面最快、峰值显存最低（`9,294–9,348 MiB`，启动余量约 `1.54 GiB`）。
+  2. **为什么选 `--draft-tokens 3 --adaptive-mtp` 而不是 `--draft-tokens 2`？** `draft=2` 接受率虽高（`90.3%` vs `81.2%`），但单步平均接受 token 更少，导致长上下文 Decode 仅 `118.61 tok/s`、短请求 `103.86 tok/s`；而 `--draft-tokens 3 --adaptive-mtp` 达到 **`127.30 tok/s`**（长文 `47.3k` 中位数，区间 `127.13–127.31`，波动最小）与 **`121.55 tok/s`**（短请求）。
+  3. **为什么保留 `--kvmem-actkv` 与 `page-softmax`？** 保留任务前缀、动作区检索与最近 2 条工具报错/最近 2 条成功修改/同文件最新一次 `read` 去重锚点，且在 `88.5k` 超窗压力下 `page-softmax` 稳定 `100% (5/5)` 召回（对比 `meanq-cosine+lrfu` 在极端超窗下会退化）。
+- **什么时候改用 `legacy-b16k`（去掉 `--kvmem-actkv`）？**
+  - `--kvmem-actkv` 会完整保护 `system + 首条 user 任务` 防止被截断，因此若**单轮首条 `user` 消息本身超过 `16,384` tokens**（而不是通过多轮/Tool-loop 渐进输入），引擎会主动报错拒绝静默截断。此类一次性塞入超长文档的场景请改用 `legacy-b16k`（`47.3k` 追问 `126.67 tok/s`，`88.5k` `121.18 tok/s`，同样 100% 召回）。
+
+---
+
+## 二、用什么东西来启动？
+
+直接使用工作区内置启动脚本 [`scripts/start-recommended-8081.ps1`](scripts/start-recommended-8081.ps1)（自动指向只读模型路径 `local.settings.json` 与编译好的 `build\ninfer-sm75\portable\ninfer-serve.exe`）：
+
+```powershell
+# 1. 默认推荐启动（actkv-b16k + MTP draft=3 adaptive，监听 http://127.0.0.1:8081/v1）
+powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1
+
+# 2. 若需一次性在首条 user 消息传入 >16K 超长文本，切换通用模式 legacy-b16k
+powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1 -Preset legacy-b16k
+
+# 3. 若主机内存紧张，追加 SSD 溢出缓存（如 8 GiB）
+powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1 -DiskCacheMiB 8192
+```
+
+- **可用预设（`-Preset`）：** `actkv-b16k`（默认首选）、`legacy-b16k`（单轮超大 prompt 备选）、`actkv-b32k`、`legacy-b32k`、`layerwise-b32k`（Host KV 减半至 `~1.71 GB @ 88.5k`，但追问 TTFT 较高且 Decode 约 `106–108 tok/s`）。
+- **API 端点与模型名：**
+  - OpenAI 兼容 Base URL：`http://127.0.0.1:8081/v1`
+  - Model ID：`bonsai2.5-27b`
+- **直接命令行等价写法：**
+  ```powershell
+  .\build\ninfer-sm75\portable\ninfer-serve.exe `
+    "C:\Users\Louis\Documents\vibecoding\2080ti-llm\Bonsai-2.5-27B-ninfer-q2-rk4v4\models\Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer" `
+    --model-id bonsai2.5-27b --host 127.0.0.1 --port 8081 `
+    --max-context 131072 --rope-yarn --kv-dtype rk4v4 --gdn-state-fp16 `
+    --kvmem --kvmem-actkv --kvmem-recall-strategy legacy --kvmem-query-scorer page-softmax `
+    --kvmem-budget 16384 --kvmem-gen-reserve 1024 --prefill-chunk 512 `
+    --spec mtp --draft-tokens 3 --adaptive-mtp
+  ```
+
+---
+
+## 三、上下文到底有多大？
+
+严格区分“逻辑上下文”“实测召回深度”与“GPU 单步活跃窗口”，不把分层检索窗口混称为全量显存注意力窗口：
+
+| 口径 | 数值（推荐配置 `actkv-b16k`） | 说明 |
+| --- | --- | --- |
+| **服务 `max_context` / 逻辑上下文上限** | **`131,072` tokens（128K）** | API 层允许的完整会话历史长度（对比原版带 MTP 在 11GB 卡上仅能安全跑 `49K–64K`）。 |
+| **已实测通过的召回深度** | **`88,542` tokens（~88.5K）** | 在 `88.5k` 多针+跨文件+冲突覆盖压测中保持 **100% (5/5) 召回**、0 失败；`47.3k → ~50k` 30 轮长稳 `0/30` 失败；`52.0k → 67.6k` 工具报错/去重回归 `100%` 通过。 |
+| **GPU 活跃工作窗口（物理 KV 驻留）** | **`17,408` tokens** | `--kvmem-budget 16384` + `--kvmem-gen-reserve 1024`（`rk4v4`）。超出 `16K` 的历史 KV 存放在 Host Pinned RAM（`50k` 约 `1.88 GB`，`88.5k` 约 `3.42 GB`），每步按检索分数动态换页进 GPU 参与注意力计算。 |
+| **首条 `user` 任务上限（仅 `actkv` 模式）** | **`≤ ~15.5K` tokens（受 `B=16384` 约束）** | `system + 首条 user` 会作为不可淘汰锚点整段常驻；多轮对话或 `tool` 返回可自由累加至 `128K`。单条超长输入请切 `-Preset legacy-b16k`。 |
+
+### 静默 GPU 实测性能速览（`actkv-b16k + --draft-tokens 3 --adaptive-mtp`）
+
+- **短请求（`1.8k`）**：Decode **`121.55 tok/s`**（MTP 接受率 `72.3%`）
+- **长历史（`47.3k` `n=3`）**：冷 TTFT `54.51s`、追问 TTFT **`0.704s`**、追问 Decode **`127.30 tok/s`**（MTP 接受率 `81.2%`、峰值 VRAM `9,294 MiB`）
+- **连续 30 轮（`47.3k → ~50k`）**：`0/30` 失败、召回 `100%`、追问中位 Decode **`130.71 tok/s`**（MTP 接受率 `84.2%`、Host KV `1.88 GB`）
+- **多工具 Agent 工作流（`39.1k`）**：`100% (6/6)` 召回、追问中位 Decode **`135.00 tok/s`**（`deduped_reads=1`）
+- **极限长历史（`88.5k`）**：`100% (5/5)` 召回、冷 TTFT `105.04s`、追问 TTFT **`0.873s`**、追问 Decode **`121.16 tok/s`**（峰值 VRAM `9,348 MiB`、Host KV `3.42 GB`）
+
+---
+
+## 四、操作边界
 
 - 原项目：`../Bonsai-2.5-27B-ninfer-q2-rk4v4/`，只读；原服务 `127.0.0.1:8080` 不停止、不重启、不替换。
-- 本目录独立保存所有代码、补丁、构建产物、日志、缓存、模型副本和结果。禁止写回原目录。
-- 当前模型路径在 `local.settings.json`，仅按只读输入使用；不要覆盖、转换或复制约 7GB 权重。
-- 实验服务只允许绑定 loopback 的空闲非 `8080` 端口，当前预留 `8081`；本阶段没有启动服务。
-- 单卡上不要同时加载两份 27B 模型。现有服务若占显存，未经用户批准不暂停它；需要排队/延期真实 GPU 测试，而不是擅自停服。
-- **现有文件的完整性检查通过；这不是 GPU 运行隔离测试。** 每次进入编译/测试前运行 `python scripts/verify_isolation.py`。
-- 更多强制限制见 [`AGENTS.md`](AGENTS.md)。
+- 本目录独立保存所有代码、补丁、构建产物、日志、缓存和结果，禁止写回原目录；模型路径见 `local.settings.json`（只读引用）。
+- 实验服务默认绑定 `127.0.0.1:8081`。单卡 2080 Ti 上不能与 `8080` 模型实例同时驻留；若 `8080` 在运行，需获用户批准并串行测试。
+- 更多强制规则见 [`AGENTS.md`](AGENTS.md) 与 [`docs/移植目标与验收标准.md`](docs/移植目标与验收标准.md)。
 
-## 已固定版本
+---
+
+## 五、已固定版本与目录导航
 
 | 内容 | 固定来源 |
 |---|---|
 | KVMem 源码 | `kvmem/kvmem@e57dff4d54d9b721c3e145c5d70e6911dfdd207e` |
 | NInfer 基线 | `iamwavecut/ninfer-all@5fe3107796c050d5ab6e7c0e23f0a921958914e3` |
-| 五补丁预期 tree | `72b409bdda5a39466c5f519f7b994d5a8fc45432` |
+| 五补丁预期 staged tree | `72b409bdda5a39466c5f519f7b994d5a8fc45432` |
 | 2080 Ti / ActKV 参考 | `LunaTacita/KVMem_Ninfer_ActKV_2080Ti@dcd38bcc7e66ca5796c15a10b04fe0cf40aa61d7` |
-| 原项目 NInfer 版本（仅参考） | `9ba127602246c48df1cdd71ebfe2e51434c8e113` |
+| 原项目 NInfer 版本（仅对比） | `9ba127602246c48df1cdd71ebfe2e51434c8e113` |
 
-来源名称只说明仓库和固定提交，不表示 Bonsai 模型作者、NVIDIA 或其他组织的认证。锁文件、补丁 SHA-256 与历史静态审查证据见 `provenance.lock.json`、`reference/audit/`。
+- `sources/kvmem/` 与 `sources/ninfer/`：独立源码树（NInfer 上游改动以 staged changes 保留，本地 ActKV/melis2023/sm_75 补丁在 `patches/local/`）。
+- `patches/upstream/` & `patches/local/`：上游五补丁及本地补丁（含 `actkv_policy.h`、`ninfer-actkv-legacy.patch`、`ninfer-windows-kernel-dll-mxfp8-link.patch`）。
+- `build/ninfer-sm75/portable/`：编译好的 `ninfer.exe`、`ninfer-serve.exe` 与 `backends/cuda13/` 运行库。
+- `scripts/`：隔离校验、构建、启动与基准测试脚本；`results/`：全部 JSON 实测结果；`docs/`：各阶段审计与对比报告。
 
-## 目录导航
-
-- `sources/kvmem/` 与 `sources/ninfer/`：独立源码仓库；NInfer 的上游改动以 staged changes 保留。
-- `patches/upstream/`：校验过哈希的上游五补丁。
-- `reference/2080ti-actkv/`：参考实现源码摘录、发布补丁及说明，不是完整 Git 工作树。
-- `reference/original/`：原项目的小文件快照、hash 基线和大型文件 metadata。
-- `docs/移植目标与验收标准.md`：完整目标、隔离边界、分阶段测试、指标与通过条件。
-- `scripts/`：只作用于此工作区的源码准备与原项目完整性检查。
-- `build/`、`engine/`、`logs/`、`tests/`、`results/`、`cache/`、`models/`：只存本次实验产物。
-
-## 源码准备（已完成）
-
-在此目录执行：
+## 六、复现验证常用命令
 
 ```powershell
-python scripts/prepare_sources.py
+# 原项目隔离核验 & CPU 宿主单测（无需 GPU）
 python scripts/verify_isolation.py
+python scripts/run_host_tests.py
+
+# 增量构建（注意：若修改 prepared_prompt.h / program_impl.h 需先删除 build\ninfer-sm75\...\qwen3_5\*.obj）
+powershell -ExecutionPolicy Bypass -File scripts\build_windows_sm75.ps1 -Action build -Parallel 6
+
+# GPU 实测脚本（单实例独占 127.0.0.1:8081）
+python scripts/run_opt_ab.py
+python scripts/run_melis_regressions.py
+python scripts/run_silent_matrix.py --part all
 ```
-
-源码准备程序将核验固定提交和五补丁 SHA，检查每个补丁后预期 tree；不会编译、加载模型或启动服务。遇到无法解释的中间状态会停止，不自动重置或清理源代码。
-
-后续独立配置需要指定：
-
-```text
-NINFER_KVMEM_SOURCE_DIR=<本工作区>/sources/kvmem/kvmem
-```
-
-构建输出必须写到本工作区。工具链需确认兼容 2080 Ti 的 `sm_75` 与现有 Windows/CUDA 环境；不要盲目照搬旧参考仓库的 CUDA 12.6 内核补丁。
-
-## 如何定义“最好”
-
-- 先淘汰模型/模板错误、远处事实漏召回、伪造答案、OOM/fatal 或长多轮状态恢复失败的配置。
-- 同条件比较当前 MTP 小窗、当前 no-MTP 大窗、新引擎 MTP+不同 KVMem 档位；至少 3 次运行，报告中位数及范围。
-- 分开记录长 prompt 首次 prefill、缓存命中后的后续追问、TTFT、decode tok/s、MTP 接受率、GPU VRAM、Host RAM/SSD 和跨文件证据覆盖率。
-- 任何“长上下文”数值都要区分逻辑历史容量、设备工作窗口、本轮 prompt tokens 和实际检索深度；不要将逻辑历史误报为完整注意力窗口。
-- 目标是找到可复现的最佳折中并保留原启动方式，不预先承诺 70 tok/s 或某个 token 上下文值。
