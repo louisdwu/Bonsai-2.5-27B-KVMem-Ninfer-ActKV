@@ -14,15 +14,15 @@
   ```text
   --max-context 131072 --rope-yarn --kv-dtype rk4v4 --gdn-state-fp16
   --kvmem --kvmem-actkv --kvmem-recall-strategy legacy --kvmem-query-scorer page-softmax
-  --kvmem-budget 16384 --kvmem-gen-reserve 1024 --prefill-chunk 512
+  --kvmem-budget 16384 --kvmem-gen-reserve 1024 --kvmem-query-max-tokens 512 --kvmem-query-replay-max-tokens 2048 --prefill-chunk 512
   --spec mtp --draft-tokens 3 --adaptive-mtp
   ```
 - **为什么这套最好（Pareto 最优）：**
   1. **为什么选 `B=16384` 而不是 `24576 / 32768 / 40960`？** 静默 GPU 虽能稳定启动并跑通 `B=40960`，但增大 `B` 会让每步注意力带宽与 Host↔GPU 换页量翻倍，导致 `88.5k` 压力下冷 TTFT 从 `105.0s` 慢到 `135.2s`、追问 TTFT 从 `0.87s` 慢到 `1.10s`、Decode 从 `121.2 tok/s` 降到 `102.9 tok/s`，而 `B=16384` 在保持 **100% 召回** 的同时全面最快、峰值显存最低（`9,294–9,348 MiB`，启动余量约 `1.54 GiB`）。
   2. **为什么选 `--draft-tokens 3 --adaptive-mtp` 而不是 `--draft-tokens 2`？** `draft=2` 接受率虽高（`90.3%` vs `81.2%`），但单步平均接受 token 更少，导致长上下文 Decode 仅 `118.61 tok/s`、短请求 `103.86 tok/s`；而 `--draft-tokens 3 --adaptive-mtp` 达到 **`127.30 tok/s`**（长文 `47.3k` 中位数，区间 `127.13–127.31`，波动最小）与 **`121.55 tok/s`**（短请求）。
-  3. **为什么保留 `--kvmem-actkv` 与 `page-softmax`？** 保留任务前缀、动作区检索与最近 2 条工具报错/最近 2 条成功修改/同文件最新一次 `read` 去重锚点，且在 `88.5k` 超窗压力下 `page-softmax` 稳定 `100% (5/5)` 召回（对比 `meanq-cosine+lrfu` 在极端超窗下会退化）。
+  3. **为什么保留 `--kvmem-actkv`、`page-softmax` 与 `--kvmem-query-max-tokens 512 --kvmem-query-replay-max-tokens 2048`？** 保留任务前缀、动作区检索与最近 2 条工具报错/最近 2 条成功修改/同文件最新一次 `read` 去重锚点，且在 `88.5k` 超窗压力下 `page-softmax` 稳定 `100% (5/5)` 召回（对比 `meanq-cosine+lrfu` 在极端超窗下会退化）；同时将 Query 尾部截断至 `512`、重放上限设为 `2048`，可避免两轮超大 `user` / 自动压缩触发 `KVMEM_ACTKV_PIN_FALLBACK` 时因全量 Query 评分卡慢 7.7×（`22.7K` 压缩 TTFT 从 `189.81s` 降至 `24.67s`，见 [results/online-api-tests.json](results/online-api-tests.json)）。
 - **什么时候改用 `legacy-b16k`（去掉 `--kvmem-actkv`）？**
-  - `--kvmem-actkv` 会完整保护 `system + 首条 user 任务` 防止被截断，因此若**单轮首条 `user` 消息本身超过 `16,384` tokens**（而不是通过多轮/Tool-loop 渐进输入），引擎会主动报错拒绝静默截断。此类一次性塞入超长文档的场景请改用 `legacy-b16k`（`47.3k` 追问 `126.67 tok/s`，`88.5k` `121.18 tok/s`，同样 100% 召回）。
+  - 当前在 `--kvmem-actkv` 下已内置 `KVMEM_ACTKV_PIN_FALLBACK`：当首条 `user` 超过 `16,384` tokens（如自动压缩）时会自动退化为仅钉住 `System` 前缀、交由 KVMem 动态召回，不再报错中断。但如果你确定完全不需要动作区 Query 与工具锚点保护、只想纯按滑窗/检索处理超大单轮文本，仍可切 `-Preset legacy-b16k`（`47.3k` 追问 `126.67 tok/s`，`88.5k` `121.18 tok/s`，同样 100% 召回）。
 
 ---
 
@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1
     --model-id bonsai2.5-27b --host 127.0.0.1 --port 8081 `
     --max-context 131072 --rope-yarn --kv-dtype rk4v4 --gdn-state-fp16 `
     --kvmem --kvmem-actkv --kvmem-recall-strategy legacy --kvmem-query-scorer page-softmax `
-    --kvmem-budget 16384 --kvmem-gen-reserve 1024 --prefill-chunk 512 `
+    --kvmem-budget 16384 --kvmem-gen-reserve 1024 --kvmem-query-max-tokens 512 --kvmem-query-replay-max-tokens 2048 --prefill-chunk 512 `
     --spec mtp --draft-tokens 3 --adaptive-mtp
   ```
 
@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start-recommended-8081.ps1
 | **服务 `max_context` / 逻辑上下文上限** | **`131,072` tokens（128K）** | API 层允许的完整会话历史长度（对比原版带 MTP 在 11GB 卡上仅能安全跑 `49K–64K`）。 |
 | **已实测通过的召回深度** | **`88,542` tokens（~88.5K）** | 在 `88.5k` 多针+跨文件+冲突覆盖压测中保持 **100% (5/5) 召回**、0 失败；`47.3k → ~50k` 30 轮长稳 `0/30` 失败；`52.0k → 67.6k` 工具报错/去重回归 `100%` 通过。 |
 | **GPU 活跃工作窗口（物理 KV 驻留）** | **`17,408` tokens** | `--kvmem-budget 16384` + `--kvmem-gen-reserve 1024`（`rk4v4`）。超出 `16K` 的历史 KV 存放在 Host Pinned RAM（`50k` 约 `1.88 GB`，`88.5k` 约 `3.42 GB`），每步按检索分数动态换页进 GPU 参与注意力计算。 |
-| **首条 `user` 任务上限（仅 `actkv` 模式）** | **`≤ ~15.5K` tokens（受 `B=16384` 约束）** | `system + 首条 user` 会作为不可淘汰锚点整段常驻；多轮对话或 `tool` 返回可自由累加至 `128K`。单条超长输入请切 `-Preset legacy-b16k`。 |
+| **首条 `user` 钉住上限（`actkv` 模式）** | **整段钉住 `≤ ~15.5K`；超限自动回退** | `≤15.5K` 时整段 `system + 首条 user` 不可淘汰常驻；超过 `B=16384`（如自动压缩/超长单轮）时触发 `KVMEM_ACTKV_PIN_FALLBACK`，自动退回仅钉住 `System` 并由 KVMem 动态召回（配合 `--kvmem-query-max-tokens 512`）。 |
 
 ### 静默 GPU 实测性能速览（`actkv-b16k + --draft-tokens 3 --adaptive-mtp`）
 

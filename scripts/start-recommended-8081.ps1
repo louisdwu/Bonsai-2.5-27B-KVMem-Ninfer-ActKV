@@ -46,6 +46,8 @@ $CommonArgs = @(
     "--gdn-state-fp16",
     "--kvmem",
     "--kvmem-gen-reserve", "1024",
+    "--kvmem-query-max-tokens", "512",
+    "--kvmem-query-replay-max-tokens", "2048",
     "--prefill-chunk", "512",
     "--spec", "mtp",
     "--draft-tokens", "3",

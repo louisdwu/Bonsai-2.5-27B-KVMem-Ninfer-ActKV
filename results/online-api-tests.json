@@ -1,0 +1,241 @@
+{
+  "timestamp": "2026-11-27T13:37:12.523988+08:00",
+  "pin_fallback": {
+    "default_unbounded_query": {
+      "booted": true,
+      "kv_capacity_tokens": 17408,
+      "result": {
+        "compact_22k": {
+          "prompt_tokens": 22685,
+          "ttft_s": 189.8083,
+          "elapsed_s": 191.556,
+          "prefill_tps": 119.54,
+          "decode_tps": 125.05,
+          "recall": 1.0,
+          "hits": [
+            "ZIRCON-3141",
+            "COBALT-8827",
+            "QUARTZ-5590"
+          ],
+          "finish_reason": "stop"
+        },
+        "followup_after_fallback": {
+          "passed": "4/4",
+          "details": [
+            {
+              "turn": 1,
+              "ok": true,
+              "ttft_s": 27.4902,
+              "prompt_tokens": 26863,
+              "decode_tps": 116.39,
+              "reused_prompt_tokens": 22680.0
+            },
+            {
+              "turn": 2,
+              "ok": true,
+              "ttft_s": 0.6318,
+              "prompt_tokens": 26924,
+              "decode_tps": 104.14,
+              "reused_prompt_tokens": 26858.0
+            },
+            {
+              "turn": 3,
+              "ok": true,
+              "ttft_s": 0.6244,
+              "prompt_tokens": 26985,
+              "decode_tps": 104.14,
+              "reused_prompt_tokens": 26919.0
+            },
+            {
+              "turn": 4,
+              "ok": true,
+              "ttft_s": 0.6266,
+              "prompt_tokens": 27046,
+              "decode_tps": 128.74,
+              "reused_prompt_tokens": 26980.0
+            }
+          ]
+        }
+      }
+    },
+    "bounded_query_512_replay_2048": {
+      "booted": true,
+      "kv_capacity_tokens": 17408,
+      "result": {
+        "compact_22k": {
+          "prompt_tokens": 22685,
+          "ttft_s": 24.6672,
+          "elapsed_s": 26.1968,
+          "prefill_tps": 921.6,
+          "decode_tps": 120.35,
+          "recall": 1.0,
+          "hits": [
+            "ZIRCON-3141",
+            "COBALT-8827",
+            "QUARTZ-5590"
+          ],
+          "finish_reason": "stop"
+        },
+        "followup_after_fallback": {
+          "passed": "4/4",
+          "details": [
+            {
+              "turn": 1,
+              "ok": true,
+              "ttft_s": 6.905,
+              "prompt_tokens": 26863,
+              "decode_tps": 121.43,
+              "reused_prompt_tokens": 22680.0
+            },
+            {
+              "turn": 2,
+              "ok": true,
+              "ttft_s": 0.6375,
+              "prompt_tokens": 26924,
+              "decode_tps": 108.99,
+              "reused_prompt_tokens": 26858.0
+            },
+            {
+              "turn": 3,
+              "ok": true,
+              "ttft_s": 0.6279,
+              "prompt_tokens": 26985,
+              "decode_tps": 104.1,
+              "reused_prompt_tokens": 26919.0
+            },
+            {
+              "turn": 4,
+              "ok": true,
+              "ttft_s": 0.6308,
+              "prompt_tokens": 27046,
+              "decode_tps": 128.21,
+              "reused_prompt_tokens": 26980.0
+            }
+          ]
+        },
+        "verify_85k_bounded_query": {
+          "status": "pass",
+          "error": null,
+          "cold_prompt_tokens": 88542.0,
+          "cold_ttft_s": 107.8613,
+          "cold_prefill_tps": 823.12,
+          "cold_decode_tps": 113.86,
+          "cold_mtp_accept": 0.6667,
+          "recall": 1.0,
+          "stale_leaked": false,
+          "followup_failures": 0,
+          "followup_median_ttft_s": 0.8175,
+          "followup_median_decode_tps": 122.83,
+          "followup_median_mtp_accept": 0.7863,
+          "host_kv_bytes": 3933511680,
+          "history_restored_bytes": 24021473280,
+          "peak_vram_used_mib": 10306
+        }
+      }
+    }
+  },
+  "cache_multi": {
+    "booted": true,
+    "kv_capacity_tokens": 17408,
+    "result": {
+      "main_initial": {
+        "prompt_tokens": 18542,
+        "ttft_s": 18.4108,
+        "ok": true
+      },
+      "helper_tools4_ttft_s": 0.6235,
+      "helper_tools5_prompt": 9128,
+      "helper_tools5_ttft_s": 8.1114,
+      "main_resumed_after_helpers": {
+        "prompt_tokens": 18586,
+        "reused_prompt_tokens": 18537.0,
+        "reuse_ratio": 0.9974,
+        "ttft_s": 0.5553,
+        "decode_tps": 111.51,
+        "ok": true
+      },
+      "cold_prefill_60s_probes": {
+        "cold_35k": {
+          "prompt_tokens": 36419,
+          "ttft_s": 42.202,
+          "elapsed_s": 45.1202,
+          "prefill_tps": 856.1,
+          "reused_prompt_tokens": 402.0,
+          "finish_reason": "stop",
+          "ok_under_60s": true
+        },
+        "cold_48k": {
+          "prompt_tokens": 50059,
+          "ttft_s": 59.4852,
+          "elapsed_s": 63.4508,
+          "prefill_tps": 834.3,
+          "reused_prompt_tokens": 583.0,
+          "finish_reason": "stop",
+          "ok_under_60s": true
+        }
+      }
+    }
+  },
+  "concurrency_errors": {
+    "booted": true,
+    "kv_capacity_tokens": 17408,
+    "result": {
+      "concurrent_queue": {
+        "main_ok": false,
+        "main_elapsed_s": 17.6459,
+        "helper_ok": true,
+        "helper_elapsed_s": 18.2692
+      },
+      "abort_499_recovery": {
+        "ok": true,
+        "ttft_s": 0.151
+      },
+      "error_boundaries": {
+        "over_128k": {
+          "status": 400,
+          "body_head": "{\"error\":{\"code\":\"context_length_exceeded\",\"message\":\"prepared prompt exceeds Engine max_context 131072\",\"param\":\"messages\",\"type\":\"invalid_request_error\"}}"
+        },
+        "vision_disabled": {
+          "status": 400,
+          "body_head": "{\"error\":{\"code\":\"vision_disabled\",\"message\":\"Vision is disabled for this server\",\"param\":\"messages\",\"type\":\"invalid_request_error\"}}"
+        },
+        "empty_messages": {
+          "status": 400,
+          "body_head": "{\"error\":{\"code\":null,\"message\":\"messages must be a non-empty array\",\"param\":\"messages\",\"type\":\"invalid_request_error\"}}"
+        },
+        "server_alive_after_errors": true
+      }
+    }
+  },
+  "agent_long": {
+    "booted": true,
+    "kv_capacity_tokens": 17408,
+    "result": {
+      "task1": {
+        "prompt_tokens": 44546,
+        "ttft_s": 51.538,
+        "decode_tps": 118.68,
+        "ok": true
+      },
+      "task2": {
+        "prompt_tokens": 58948,
+        "ttft_s": 20.1058,
+        "decode_tps": 100.21,
+        "ok": true
+      },
+      "task3_cross_task_recall": {
+        "prompt_tokens": 59007,
+        "ttft_s": 0.7623,
+        "decode_tps": 116.51,
+        "mtp_accept_rate": 0.7442,
+        "hits": [
+          "OPAL-4041",
+          "9443",
+          "GARNET-6120"
+        ],
+        "recall": 1.0,
+        "ok": true
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -57,6 +58,89 @@ inline void validate_actkv_mandatory(std::size_t mandatory_blocks,
         throw std::invalid_argument(
             "ActKV instruction/task, recent and image pages exceed --kvmem-budget; "
             "increase the selection budget or shorten the protected task (no silent truncation)");
+}
+
+struct ActkvSinkResolution {
+    std::uint32_t sink_blocks = 0;
+    bool task_fallback = false;
+};
+
+// Counts unique mandatory blocks across [0, sink_blocks), sorted-unique media_pages,
+// and [available_blocks - recent_blocks, available_blocks).
+inline std::uint32_t actkv_mandatory_block_count(
+    std::uint32_t sink_blocks,
+    std::uint32_t available_blocks,
+    std::uint32_t recent_blocks,
+    std::span<const std::uint32_t> media_pages = {}) noexcept {
+    if (available_blocks == 0) return 0;
+    const std::uint32_t clamped_sink = std::min(sink_blocks, available_blocks);
+    const std::uint32_t clamped_recent = std::min(recent_blocks, available_blocks);
+    const std::uint32_t recent_begin = available_blocks - clamped_recent;
+    if (clamped_sink >= recent_begin) return available_blocks;
+    std::uint32_t count = clamped_sink + clamped_recent;
+    std::uint32_t prev = std::numeric_limits<std::uint32_t>::max();
+    for (const auto id : media_pages) {
+        if (id >= clamped_sink && id < recent_begin && id != prev) {
+            ++count;
+            prev = id;
+        }
+    }
+    return std::min(count, available_blocks);
+}
+
+// Protects the full pinned_prefix_tokens (System/Developer + first User) whenever it fits
+// alongside recent_blocks and media_pages within budget_blocks.
+// If an oversized first User prompt (e.g. auto-compaction or huge single-turn input)
+// causes the full task prefix to exceed the budget room, falls back to protecting at most
+// the System/Developer prefix (up to half of non-recent/non-media room, or room/4) so
+// KVMem dynamic retrieval can cover the rest without rejecting or crashing.
+inline ActkvSinkResolution actkv_resolve_sink_blocks(
+    std::uint32_t configured_blocks,
+    std::uint32_t pinned_prefix_tokens,
+    std::uint32_t pinned_system_tokens,
+    std::uint32_t available_blocks,
+    std::uint32_t budget_blocks,
+    std::uint32_t recent_blocks,
+    std::span<const std::uint32_t> media_pages = {}) noexcept {
+    if (available_blocks == 0) return {0, false};
+    const std::uint32_t full_sink =
+        actkv_sink_blocks(configured_blocks, pinned_prefix_tokens, available_blocks);
+    const std::uint32_t effective_budget = std::min(available_blocks, budget_blocks);
+    if (actkv_mandatory_block_count(full_sink, available_blocks, recent_blocks, media_pages) <=
+        effective_budget) {
+        return {full_sink, false};
+    }
+
+    const std::uint32_t base_sink = std::min(configured_blocks, available_blocks);
+    if (full_sink <= base_sink) return {full_sink, false};
+
+    const std::uint32_t base_mandatory =
+        actkv_mandatory_block_count(base_sink, available_blocks, recent_blocks, media_pages);
+    if (base_mandatory > effective_budget) {
+        return {base_sink, false};
+    }
+
+    const std::uint32_t clamped_recent = std::min(recent_blocks, available_blocks);
+    const std::uint32_t fixed_non_sink =
+        base_mandatory > base_sink ? base_mandatory - base_sink : clamped_recent;
+    const std::uint32_t room =
+        effective_budget > fixed_non_sink ? effective_budget - fixed_non_sink : 0U;
+    const std::uint32_t system_sink =
+        actkv_sink_blocks(configured_blocks, pinned_system_tokens, available_blocks);
+
+    std::uint32_t target_sink = base_sink;
+    if (system_sink > base_sink) {
+        target_sink = system_sink <= room / 2U
+            ? system_sink
+            : std::max(base_sink, room / 4U);
+    }
+    target_sink = std::min(target_sink, full_sink);
+    while (target_sink > base_sink &&
+           actkv_mandatory_block_count(target_sink, available_blocks, recent_blocks, media_pages) >
+               effective_budget) {
+        --target_sink;
+    }
+    return {target_sink, target_sink < full_sink};
 }
 
 enum class ActkvToolKind : std::uint8_t {

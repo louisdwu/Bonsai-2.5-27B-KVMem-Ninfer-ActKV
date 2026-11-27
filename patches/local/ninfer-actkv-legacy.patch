@@ -111,7 +111,7 @@ index 5118bf25..d75bd49a 100644
  
  struct RewriteCheckpointByteSpec {
 diff --git a/src/models/qwen3_5/frontend/frontend.cpp b/src/models/qwen3_5/frontend/frontend.cpp
-index cf4da9a5..4e00e70a 100644
+index cf4da9a5..1d04856f 100644
 --- a/src/models/qwen3_5/frontend/frontend.cpp
 +++ b/src/models/qwen3_5/frontend/frontend.cpp
 @@ -434,7 +434,8 @@ std::vector<fi::ChatMessage> convert_messages(std::vector<ChatMessage> messages)
@@ -148,16 +148,18 @@ index cf4da9a5..4e00e70a 100644
      std::vector<TokenId> ngram_think_open, ngram_think_close;
      std::vector<TokenId> ngram_boundaries;
      bool vision_enabled                          = true;
-@@ -1568,6 +1572,61 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
+@@ -1568,6 +1572,63 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
      result.memory_query_inferred = true;
      result.memory_query_has_history = std::count_if(messages.begin(),messages.end(),
          [](const auto& message){return fi::is_real_user_message(message);})>1;
 +    std::size_t actkv_protected_messages = 0;
++    std::size_t actkv_system_messages = 0;
 +    if (impl_->actkv) {
 +        while (actkv_protected_messages < messages.size() &&
 +            (messages[actkv_protected_messages].role == ChatRole::System ||
 +             messages[actkv_protected_messages].role == ChatRole::Developer))
 +            ++actkv_protected_messages;
++        actkv_system_messages = actkv_protected_messages;
 +        if (actkv_protected_messages < messages.size() &&
 +            fi::is_real_user_message(messages[actkv_protected_messages]))
 +            ++actkv_protected_messages;
@@ -210,7 +212,7 @@ index cf4da9a5..4e00e70a 100644
      result.tool_call_output    = tool_call_output;
      impl_->assign_lora(result, options.lora);
      const auto memory_open=impl_->tokenizer->encode("<think>");
-@@ -1612,7 +1671,7 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
+@@ -1612,7 +1673,7 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
          try {
              processed = processor.process(
                  std::move(messages),
@@ -219,7 +221,7 @@ index cf4da9a5..4e00e70a 100644
                  prompt_context);
          } catch (const fi::ProcessorError& error) { throw_processor_error(error); }
          result.token_ids.assign(processed.input_ids.begin(), processed.input_ids.end());
-@@ -1650,7 +1709,7 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
+@@ -1650,7 +1711,7 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
          cache_boundaries   = std::move(processed.cache_boundaries);
      } else {
          const fi::RenderedChat rendered = impl_->chat_template.render(
@@ -228,7 +230,7 @@ index cf4da9a5..4e00e70a 100644
              control);
          result.starts_in_reasoning  = rendered.starts_in_reasoning;
          const auto tokenize_started = Clock::now();
-@@ -1683,6 +1742,12 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
+@@ -1683,6 +1744,16 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
              apply_direct_graft(*graft, result, message_boundaries, cache_boundaries);
          }
      }
@@ -237,11 +239,15 @@ index cf4da9a5..4e00e70a 100644
 +            !message_boundaries[actkv_protected_messages])
 +            throw std::invalid_argument("ActKV requires a proven instruction/task message boundary");
 +        result.pinned_prefix_tokens = *message_boundaries[actkv_protected_messages];
++        if (actkv_system_messages > 0 && actkv_system_messages < message_boundaries.size() &&
++            message_boundaries[actkv_system_messages]) {
++            result.pinned_system_tokens = *message_boundaries[actkv_system_messages];
++        }
 +    }
      if (!message_roles.empty() && message_roles.front() == ChatRole::System && message_boundaries.size() > 1)
          result.memory_root_end = message_boundaries[1].value_or(0);
      // A direct graft is restored whole from its pinned slot and is the root every capture of the
-@@ -1697,6 +1762,16 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
+@@ -1697,6 +1768,16 @@ PreparedPrompt Frontend::prepare(PromptInput input, const PreparationControl& co
              if(begin<end && end<=result.token_ids.size()) result.memory_messages.push_back({begin,end-begin});
          }
      }
@@ -258,7 +264,7 @@ index cf4da9a5..4e00e70a 100644
      if (impl_->ngram_archive_enabled && options.speculative_drafting) {
          const std::span<const TokenId> tokens(result.token_ids);
          auto add = [&](std::span<const TokenId> span, NgramSourceKind kind, int priority) {
-@@ -1784,7 +1859,7 @@ std::uint32_t Frontend::count_tokens(PromptInput input, const PreparationControl
+@@ -1784,7 +1865,7 @@ std::uint32_t Frontend::count_tokens(PromptInput input, const PreparationControl
      }
      if (!has_media) {
          const fi::RenderedChat rendered = impl_->chat_template.render(
@@ -267,7 +273,7 @@ index cf4da9a5..4e00e70a 100644
          const std::uint32_t count = checked_token_count(
              graft_tokens + fi::encode_rendered_chat(*impl_->tokenizer, rendered).input_ids.size());
          fi::check_preparation_control(control, "tokenization");
-@@ -1797,7 +1872,7 @@ std::uint32_t Frontend::count_tokens(PromptInput input, const PreparationControl
+@@ -1797,7 +1878,7 @@ std::uint32_t Frontend::count_tokens(PromptInput input, const PreparationControl
          return checked_token_count(
              graft_tokens + processor.count_tokens(
                                 std::move(messages),
@@ -289,7 +295,7 @@ index 95e6b277..0e4a6155 100644
      // opportunities at up to this many message boundaries, walking back from the prompt end on a
      // geometrically widening grid, so a later history rewrite diverging there resumes from the
 diff --git a/src/models/qwen3_5/frontend/prepared_prompt.h b/src/models/qwen3_5/frontend/prepared_prompt.h
-index d3d2bf73..130ad333 100644
+index d3d2bf73..551516f3 100644
 --- a/src/models/qwen3_5/frontend/prepared_prompt.h
 +++ b/src/models/qwen3_5/frontend/prepared_prompt.h
 @@ -3,6 +3,7 @@
@@ -300,56 +306,75 @@ index d3d2bf73..130ad333 100644
  #include "models/qwen3_5/frontend/frontend.h"
  #include "models/qwen3_5/program/ngram_proposer.h"
  
-@@ -180,6 +181,9 @@ struct PreparedPromptData {
+@@ -180,6 +181,10 @@ struct PreparedPromptData {
      // Proven message boundary before a transient generation header; zero uses all input.
      std::uint32_t memory_input_end = 0;
      std::uint32_t memory_root_end = 0;
 +    // Proven frontier after leading instructions and the first real human task.
 +    std::uint32_t pinned_prefix_tokens = 0;
++    std::uint32_t pinned_system_tokens = 0;
 +    std::vector<detail::ActkvToolMessageRegion> actkv_tool_regions;
  
      std::vector<std::uint8_t> token_types;
      std::vector<std::int32_t> positions;
 diff --git a/src/models/qwen3_5/program/prefill.cpp b/src/models/qwen3_5/program/prefill.cpp
-index eec625e2..12d81481 100644
+index eec625e2..6e24a758 100644
 --- a/src/models/qwen3_5/program/prefill.cpp
 +++ b/src/models/qwen3_5/program/prefill.cpp
-@@ -839,6 +839,9 @@ void ProgramImpl::start_sequence(std::uint32_t lane, SequenceState& sequence,
+@@ -839,15 +839,21 @@ void ProgramImpl::start_sequence(std::uint32_t lane, SequenceState& sequence,
                      staged.hidden_replay_tokens = staged.memory_restore_frontier;
                  }
              }
 +            sequence.window.pinned_prefix_tokens = staged.prompt.pinned_prefix_tokens;
++            sequence.window.pinned_system_tokens = staged.prompt.pinned_system_tokens;
++            sequence.window.actkv_pin_fallback_logged = false;
++            if (kvmem_options.recall_strategy==kvmem::RecallStrategy::Layerwise)
++                sequence.window.media_pages.clear();
++            else sequence.window.media_pages = memory_image_pages(staged.prompt);
 +            sequence.window.actkv_tool_pages = memory_tool_pages(
-+                staged.prompt, staged.prompt_tokens, &sequence.window.actkv_tool_stats);
++                staged.prompt, staged.prompt_tokens, sequence.window.media_pages,
++                &sequence.window.actkv_tool_stats);
              sequence.window.reuse_anchor = request.allow_memory_reuse
                  ? memory_reuse_anchor(staged.prompt, staged.cursor, observed) : 0U;
              if (sequence.window.reuse_anchor && sequence.window.reuse_anchor == staged.cursor)
+                 capture_memory_anchor(sequence, 0);
+             sequence.window.publication_order = request_plan.publication_order;
+             sequence.window.update_session_index = staged.prompt.context_cache.update_session_index;
+-            if (kvmem_options.recall_strategy==kvmem::RecallStrategy::Layerwise)
+-                sequence.window.media_pages.clear();
+-            else sequence.window.media_pages = memory_image_pages(staged.prompt);
+             sequence.window.graph.reserve_extra(sequence.window.feedback.snapshot().bytes());
+             sequence.window.feedback.finish_output();
+             sequence.window.graph.include_feedback(sequence.window.feedback.snapshot().bytes());
 diff --git a/src/models/qwen3_5/program/program_impl.h b/src/models/qwen3_5/program/program_impl.h
-index 3cb5573f..81374340 100644
+index 3cb5573f..a133b9d5 100644
 --- a/src/models/qwen3_5/program/program_impl.h
 +++ b/src/models/qwen3_5/program/program_impl.h
-@@ -744,6 +744,9 @@ struct KvmemWindowState {
+@@ -744,6 +744,11 @@ struct KvmemWindowState {
      std::uint32_t statistics_frontier = 0;
      std::uint32_t query_tokens = 0;
      std::uint32_t query_begin = 0, query_end = 0;
 +    std::uint32_t pinned_prefix_tokens = 0;
++    std::uint32_t pinned_system_tokens = 0;
++    bool actkv_pin_fallback_logged = false;
 +    std::vector<std::uint32_t> actkv_tool_pages;
 +    detail::ActkvToolStats actkv_tool_stats;
      // QueryReplay owns the exact pre-Query execution state. PromptTail is a
      // separate optional reuse point, or an alias leasing its earlier substitute.
      // InputReuse independently retains a deeper structural input boundary when
-@@ -2445,6 +2448,9 @@ private:
+@@ -2445,6 +2450,10 @@ private:
      void observe_memory_attention(SequenceState&, std::uint32_t begin, std::uint32_t end,
          std::uint32_t first_column, std::uint32_t row_width, bool prefill);
      [[nodiscard]] std::vector<std::uint32_t> memory_image_pages(const PreparedPromptData& prompt) const;
 +    [[nodiscard]] std::vector<std::uint32_t> memory_tool_pages(
 +        const PreparedPromptData& prompt, std::uint32_t prompt_tokens,
++        std::span<const std::uint32_t> media_pages,
 +        detail::ActkvToolStats* out_stats) const;
  
      [[nodiscard]] std::uint32_t compact_position(const SequenceState& sequence,
                                                  std::uint32_t logical) const {
 diff --git a/src/models/qwen3_5/program/storage/kvmem_window.cpp b/src/models/qwen3_5/program/storage/kvmem_window.cpp
-index 52ccc976..8db45f9b 100644
+index 52ccc976..137e6cbf 100644
 --- a/src/models/qwen3_5/program/storage/kvmem_window.cpp
 +++ b/src/models/qwen3_5/program/storage/kvmem_window.cpp
 @@ -1,6 +1,7 @@
@@ -360,25 +385,41 @@ index 52ccc976..8db45f9b 100644
  #include "models/qwen3_5/program/program_impl.h"
  #include "models/qwen3_5/program/storage/layerwise_admission_plan.h"
  #include "models/qwen3_5/program/storage/layerwise_statistics_admission.h"
-@@ -2074,7 +2075,11 @@ std::vector<std::uint32_t> ProgramImpl::memory_image_pages(const PreparedPromptD
+@@ -2072,9 +2073,25 @@ std::vector<std::uint32_t> ProgramImpl::memory_image_pages(const PreparedPromptD
+     }
+     std::sort(pages.begin(), pages.end());
      pages.erase(std::unique(pages.begin(), pages.end()), pages.end());
-     if (!pages.empty()) {
+-    if (!pages.empty()) {
++    if (kvmem_options.actkv && page_tokens) {
++        const auto prompt_pages = kv_pages_for_tokens(static_cast<std::uint32_t>(prompt.token_ids.size()));
++        const auto budget_pages = kvmem_options.selected_tokens / page_tokens;
++        const auto resolved = detail::actkv_resolve_sink_blocks(
++            kvmem_options.sink_blocks(), prompt.pinned_prefix_tokens,
++            prompt.pinned_system_tokens, prompt_pages, budget_pages,
++            kvmem_options.recent_blocks(), pages);
++        if (detail::actkv_mandatory_block_count(
++                resolved.sink_blocks, prompt_pages, kvmem_options.recent_blocks(), pages) >
++            std::min(prompt_pages, budget_pages)) {
++            throw RequestError(RequestErrorKind::ContextLengthExceeded,
++                pages.empty()
++                    ? "ActKV sink and recent pages exceed --kvmem-budget; increase --kvmem-budget or reduce --kvmem-sink-tokens / --kvmem-gen-reserve"
++                    : "KVMem selection budget cannot retain complete image regions; increase the budget or reduce image resolution");
++        }
++    } else if (!pages.empty()) {
          std::uint32_t extra_sink = 0;
 -        for (std::uint32_t id = 0; id < kvmem_options.sink_blocks(); ++id) {
-+        const auto prompt_pages = kv_pages_for_tokens(static_cast<std::uint32_t>(prompt.token_ids.size()));
-+        const auto sink_keep = kvmem_options.actkv
-+            ? actkv_sink_blocks(kvmem_options.sink_blocks(), prompt.pinned_prefix_tokens, prompt_pages)
-+            : kvmem_options.sink_blocks();
++        const auto sink_keep = kvmem_options.sink_blocks();
 +        for (std::uint32_t id = 0; id < sink_keep; ++id) {
              if (!std::binary_search(pages.begin(), pages.end(), id)) ++extra_sink;
          }
          // Recent pages include the mandatory partial append tail; startup requires at least one.
-@@ -2087,6 +2092,23 @@ std::vector<std::uint32_t> ProgramImpl::memory_image_pages(const PreparedPromptD
+@@ -2087,6 +2104,26 @@ std::vector<std::uint32_t> ProgramImpl::memory_image_pages(const PreparedPromptD
      return pages;
  }
  
 +std::vector<std::uint32_t> ProgramImpl::memory_tool_pages(
 +    const PreparedPromptData& prompt, std::uint32_t prompt_tokens,
++    std::span<const std::uint32_t> media_pages,
 +    detail::ActkvToolStats* out_stats) const {
 +    if (out_stats) *out_stats = {};
 +    if (!kvmem_options.actkv || kvmem_options.recall_strategy == kvmem::RecallStrategy::Layerwise ||
@@ -386,29 +427,45 @@ index 52ccc976..8db45f9b 100644
 +        return {};
 +    }
 +    const auto prompt_pages = kv_pages_for_tokens(prompt_tokens);
-+    const auto prefix_pages = actkv_sink_blocks(
-+        kvmem_options.sink_blocks(), prompt.pinned_prefix_tokens, prompt_pages);
 +    const auto budget_pages = kvmem_options.selected_tokens / page_tokens;
++    const auto resolved = detail::actkv_resolve_sink_blocks(
++        kvmem_options.sink_blocks(), prompt.pinned_prefix_tokens,
++        prompt.pinned_system_tokens, prompt_pages, budget_pages,
++        kvmem_options.recent_blocks(), media_pages);
 +    return detail::actkv_select_tool_mandatory_pages(
-+        prompt.actkv_tool_regions, prompt_pages, prefix_pages, budget_pages,
++        prompt.actkv_tool_regions, prompt_pages, resolved.sink_blocks, budget_pages,
 +        kvmem_options.recent_blocks(), out_stats);
 +}
 +
  bool ProgramImpl::prepare_memory_append(SequenceState& sequence, std::uint32_t begin,
                                         std::uint32_t end, bool allow_pending) {
      if (!memory_io || begin == end) return true;
-@@ -2201,7 +2223,9 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
+@@ -2201,7 +2238,23 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
          if (count == 0) {
              mandatory.push_back(0);
          } else {
 -            const auto sink_keep = std::min(kvmem_options.sink_blocks(), count);
++            detail::ActkvSinkResolution actkv_res{};
++            if (kvmem_options.actkv) {
++                actkv_res = detail::actkv_resolve_sink_blocks(
++                    kvmem_options.sink_blocks(), state.pinned_prefix_tokens,
++                    state.pinned_system_tokens, count, keep,
++                    kvmem_options.recent_blocks(), state.media_pages);
++                if (actkv_res.task_fallback && !state.actkv_pin_fallback_logged) {
++                    state.actkv_pin_fallback_logged = true;
++                    std::fprintf(stderr,
++                        "KVMEM_ACTKV_PIN_FALLBACK pinned_tokens=%u system_tokens=%u sink_pages=%u budget_pages=%u reason=protected_task_exceeds_budget\n",
++                        state.pinned_prefix_tokens, state.pinned_system_tokens,
++                        actkv_res.sink_blocks, keep);
++                }
++            }
 +            const auto sink_keep = kvmem_options.actkv
-+                ? actkv_sink_blocks(kvmem_options.sink_blocks(), state.pinned_prefix_tokens, count)
++                ? actkv_res.sink_blocks
 +                : std::min(kvmem_options.sink_blocks(), count);
              for (std::uint32_t id = 0; id < sink_keep; ++id) mandatory.push_back(id);
              for (const auto id : state.media_pages) if (id < count) mandatory.push_back(id);
              const auto recent_keep = std::min(kvmem_options.recent_blocks(), count);
-@@ -2209,6 +2233,22 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
+@@ -2209,6 +2262,26 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
          }
          std::sort(mandatory.begin(), mandatory.end());
          mandatory.erase(std::unique(mandatory.begin(), mandatory.end()), mandatory.end());
@@ -420,7 +477,11 @@ index 52ccc976..8db45f9b 100644
 +                    std::sort(mandatory.begin(), mandatory.end());
 +                }
 +            }
-+            validate_actkv_mandatory(mandatory.size(), keep);
++            try {
++                validate_actkv_mandatory(mandatory.size(), keep);
++            } catch (const std::invalid_argument& error) {
++                throw RequestError(RequestErrorKind::ContextLengthExceeded, error.what());
++            }
 +            if (kvmem_options.verify_transfers)
 +                std::fprintf(stderr,
 +                    "KVMEM_ACTKV_PROTECT pinned_tokens=%u mandatory=%zu budget_pages=%u tool_msgs=%u tool_success=%u deduped_reads=%u\n",
@@ -431,7 +492,7 @@ index 52ccc976..8db45f9b 100644
          std::vector<std::uint64_t> selected;
          const bool query_complete = state.query_tokens != 0 &&
              (state.query_replayed || begin >= state.query_end) &&
-@@ -2256,11 +2296,32 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
+@@ -2256,11 +2329,32 @@ bool ProgramImpl::prepare_window(SequenceState& sequence, std::uint32_t begin, s
              std::vector<std::uint32_t> candidates;
              std::vector<std::uint64_t> starts;
              for(auto id:state.pages) if(id<count) { candidates.push_back(id); starts.push_back(std::uint64_t(id)*64); }
@@ -469,7 +530,7 @@ index 52ccc976..8db45f9b 100644
              selected.assign(ids.begin(),ids.end());
              if(kvmem_options.verify_transfers) std::fprintf(stderr,
                  "KVMEM_PRESSURE phase=%s logical=%u candidates=%zu selected=%zu graph=0\n",
-@@ -3331,16 +3392,43 @@ bool ProgramImpl::rewind_memory_query(SequenceState& sequence) {
+@@ -3331,16 +3425,50 @@ bool ProgramImpl::rewind_memory_query(SequenceState& sequence) {
      if (!window.checkpoints.slot(kvmem::CheckpointPurpose::QueryReplay).data || window.query_replayed ||
          window.query_tokens != window.query_end - window.query_begin ||
          sequence.state.read != sequence.state.write || sequence.state.fork_pending) {
@@ -494,14 +555,17 @@ index 52ccc976..8db45f9b 100644
      }
      const auto frontier=uint32_t(checkpoint.prefix.size());
      const auto pages=kv_pages_for_tokens(frontier);
++    const auto selected_blocks = kvmem_options.selected_tokens / page_tokens;
 +    const auto sink_blocks = kvmem_options.actkv
-+        ? actkv_sink_blocks(kvmem_options.sink_blocks(), window.pinned_prefix_tokens, pages)
++        ? detail::actkv_resolve_sink_blocks(
++              kvmem_options.sink_blocks(), window.pinned_prefix_tokens,
++              window.pinned_system_tokens, pages, selected_blocks,
++              kvmem_options.recent_blocks(), window.media_pages).sink_blocks
 +        : kvmem_options.sink_blocks();
      window.query_required=kvmem::query_prefix_required(frontier,page_tokens,
 -        kvmem_options.sink_blocks(),kvmem_options.recent_blocks(),window.media_pages);
 +        sink_blocks,kvmem_options.recent_blocks(),window.media_pages);
 +    if (kvmem_options.actkv) {
-+        const auto selected_blocks = kvmem_options.selected_tokens / page_tokens;
 +        for (const auto id : window.actkv_tool_pages) {
 +            if (window.query_required.size() >= selected_blocks) break;
 +            if (id < pages &&
@@ -511,11 +575,60 @@ index 52ccc976..8db45f9b 100644
 +            }
 +        }
 +        std::sort(window.query_required.begin(), window.query_required.end());
-+        validate_actkv_mandatory(window.query_required.size(), selected_blocks);
++        try {
++            validate_actkv_mandatory(window.query_required.size(), selected_blocks);
++        } catch (const std::invalid_argument& error) {
++            throw RequestError(RequestErrorKind::ContextLengthExceeded, error.what());
++        }
 +    }
      score_memory_query(sequence,window.query_required,&checkpoint);
      std::vector<uint32_t> candidates;
      std::vector<double> scores;
+diff --git a/src/ops/linear/gguf/gguf_linear.cpp b/src/ops/linear/gguf/gguf_linear.cpp
+index 5209291c..2873a6d6 100644
+--- a/src/ops/linear/gguf/gguf_linear.cpp
++++ b/src/ops/linear/gguf/gguf_linear.cpp
+@@ -27,14 +27,6 @@ bool enabled() {
+     return value;
+ }
+ 
+-std::size_t weight_image_bytes() {
+-    const auto schedule=device_route_schedule("gguf_prefill_mxfp8/weight-image",1);
+-    if (schedule=="10.5mib") return 21ULL<<19;
+-    if (schedule=="16mib") return 16ULL<<20;
+-    if (schedule=="32mib") return 32ULL<<20;
+-    return 64ULL<<20;
+-}
+-
+ std::string prefill_route_key(GgmlType type, std::int32_t n, std::int32_t k,
+                               PrefillEpilogue epilogue) {
+     std::string_view format;
+diff --git a/src/ops/linear/gguf/gguf_mxfp8.cu b/src/ops/linear/gguf/gguf_mxfp8.cu
+index 39584a63..2b8494ad 100644
+--- a/src/ops/linear/gguf/gguf_mxfp8.cu
++++ b/src/ops/linear/gguf/gguf_mxfp8.cu
+@@ -5,6 +5,7 @@
+ #include "ggml_bridge_vec.cuh"
+ #include "gguf_mxfp8_tile.cuh"
+ #include "../../common/device_tier.h"
++#include "../../common/device_route_lookup.h"
+ #include <cublasLt.h>
+ #include <algorithm>
+ #include <array>
+@@ -386,6 +387,13 @@ void lt_gemm(int m, int n, int k, const std::uint8_t* image, const std::uint8_t*
+ 
+ 
+ } // namespace
++std::size_t weight_image_bytes() {
++    const auto schedule = device_route_schedule("gguf_prefill_mxfp8/weight-image", 1);
++    if (schedule == "10.5mib") return 21ULL << 19;
++    if (schedule == "16mib") return 16ULL << 20;
++    if (schedule == "32mib") return 32ULL << 20;
++    return 64ULL << 20;
++}
+ bool supported(GgmlType type,int k){
+ #if defined(NINFER_SM120_FP8)
+     if(!current_device_blackwell() || k<=0 || k%256 || device_facts().cc<1200 || device_facts().cc>=1300 || cublasLtGetVersion()<120800)return false;
 diff --git a/src/product/kvmem_cli_options.h b/src/product/kvmem_cli_options.h
 index bf5ce466..988b238a 100644
 --- a/src/product/kvmem_cli_options.h
@@ -540,6 +653,63 @@ index bf5ce466..988b238a 100644
          if (arg == "--kvmem-re-rope" || arg == "--kvmem-re-rope-source" ||
              arg == "--kvmem-re-rope-reuse-limit") {
              if (arg == "--kvmem-re-rope-source") {
+diff --git a/src/runtime/engine/engine_core.h b/src/runtime/engine/engine_core.h
+index 50d5fdb9..bf2798f6 100644
+--- a/src/runtime/engine/engine_core.h
++++ b/src/runtime/engine/engine_core.h
+@@ -2637,6 +2637,8 @@ private:
+                 RequestError(RequestErrorKind::Unavailable, error.what())));
+         } catch (const kvmem::MemoryError&) {
+             fail_storage_request(lane, std::current_exception());
++        } catch (const RequestError&) {
++            fail_storage_request(lane, std::current_exception());
+         }
+     }
+ 
+@@ -2671,10 +2673,19 @@ private:
+                 throw std::logic_error("batched prefill lane lost its request");
+             }
+             ProgramCallScope program_call(*this);
+-            auto progress =
+-                instance_.program->advance_prefill(*request->sequence, &program_call.failed_timing());
+-            program_call.finish(progress.timing);
+-            resolve_prefill_progress(request, std::move(progress), cancelled_at_unit_start);
++            try {
++                auto progress =
++                    instance_.program->advance_prefill(*request->sequence, &program_call.failed_timing());
++                program_call.finish(progress.timing);
++                resolve_prefill_progress(request, std::move(progress), cancelled_at_unit_start);
++            } catch (const RequestResourceError& error) {
++                fail_storage_request(lane, std::make_exception_ptr(
++                    RequestError(RequestErrorKind::Unavailable, error.what())));
++            } catch (const kvmem::MemoryError&) {
++                fail_storage_request(lane, std::current_exception());
++            } catch (const RequestError&) {
++                fail_storage_request(lane, std::current_exception());
++            }
+         }
+         publish_runtime_stats();
+     }
+@@ -3781,6 +3792,9 @@ private:
+                         } catch (const kvmem::MemoryError&) {
+                             fail_storage_request(control_membership.lanes[row], std::current_exception());
+                             continue;
++                        } catch (const RequestError&) {
++                            fail_storage_request(control_membership.lanes[row], std::current_exception());
++                            continue;
+                         }
+                         if (ready != row) {
+                             control_membership.lanes[ready] = control_membership.lanes[row];
+@@ -3813,6 +3827,9 @@ private:
+                         } catch (const kvmem::MemoryError&) {
+                             fail_storage_request(membership.lanes[row], std::current_exception());
+                             continue;
++                        } catch (const RequestError&) {
++                            fail_storage_request(membership.lanes[row], std::current_exception());
++                            continue;
+                         }
+                         if (ready != row) {
+                             membership.lanes[ready] = membership.lanes[row];
 diff --git a/src/runtime/engine/model_instance.cpp b/src/runtime/engine/model_instance.cpp
 index 9a561a28..412b7b5c 100644
 --- a/src/runtime/engine/model_instance.cpp

@@ -87,6 +87,43 @@ int main() {
     const auto tight_pages = actkv_select_tool_mandatory_pages(
         tool_regions, /*prompt_pages=*/12, /*prefix=*/9, /*budget=*/10, /*recent=*/1, nullptr);
     check(tight_pages.empty(), "zero available room never overflows budget");
+
+    // Fallback sink resolution for oversized first-user / compact prompts:
+    const auto fit_res = actkv_resolve_sink_blocks(
+        /*configured=*/1, /*pinned_prefix=*/4917, /*pinned_system=*/2917,
+        /*available=*/300, /*budget=*/256, /*recent=*/16);
+    check(!fit_res.task_fallback && fit_res.sink_blocks == 77,
+        "task within budget keeps full pinned_prefix without fallback");
+
+    // Compact prompt: 78 system tokens + 19,154 user tokens (> 256 budget pages)
+    const auto compact_res = actkv_resolve_sink_blocks(
+        /*configured=*/1, /*pinned_prefix=*/19232, /*pinned_system=*/78,
+        /*available=*/301, /*budget=*/256, /*recent=*/16);
+    check(compact_res.task_fallback && compact_res.sink_blocks == 2,
+        "oversized compact prompt falls back to system sink leaving dynamic KVMem room");
+
+    // Huge single-turn user prompt with normal 2,917-token system prompt:
+    const auto single_turn_res = actkv_resolve_sink_blocks(
+        /*configured=*/1, /*pinned_prefix=*/40000, /*pinned_system=*/2917,
+        /*available=*/625, /*budget=*/256, /*recent=*/16);
+    check(single_turn_res.task_fallback && single_turn_res.sink_blocks == 46,
+        "oversized user prompt preserves full system prefix when <= half dynamic room");
+
+    // Huge system prompt exceeding half of dynamic room (240 / 2 = 120 pages):
+    const auto huge_sys_res = actkv_resolve_sink_blocks(
+        /*configured=*/1, /*pinned_prefix=*/20000, /*pinned_system=*/12000,
+        /*available=*/320, /*budget=*/256, /*recent=*/16);
+    check(huge_sys_res.task_fallback && huge_sys_res.sink_blocks == 60,
+        "huge system prompt caps fallback at quarter of non-recent room");
+
+    // Image pages already exceeding budget cannot be rescued by task fallback:
+    const std::array<std::uint32_t, 5> heavy_media{2, 3, 4, 5, 6};
+    const auto media_overflow = actkv_resolve_sink_blocks(
+        /*configured=*/1, /*pinned_prefix=*/640, /*pinned_system=*/64,
+        /*available=*/12, /*budget=*/6, /*recent=*/2, heavy_media);
+    check(!media_overflow.task_fallback && media_overflow.sink_blocks == 1 &&
+          actkv_mandatory_block_count(media_overflow.sink_blocks, 12, 2, heavy_media) > 6,
+        "media overflow remains detectable for rejection");
     std::cout << "ActKV policy/CLI checks: " << (failures ? "FAIL" : "PASS") << '\n';
     return failures ? 1 : 0;
 }
