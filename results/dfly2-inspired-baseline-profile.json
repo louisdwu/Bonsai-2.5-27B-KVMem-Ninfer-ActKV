@@ -1,0 +1,140 @@
+{
+  "stage": "P0+P1-precheck",
+  "status": "blocked_insufficient_vram",
+  "timestamp": "2026-11-30T11:34:00+08:00",
+  "gpu_test_executed": false,
+  "model_loaded": false,
+  "service_started": false,
+  "small_draft_window_implemented": false,
+  "git": {
+    "result_branch": "gpu/dfly2-profile-handoff",
+    "base_head": "620c8607108cfbf64e5f8213184f044c408953ed",
+    "remote_name": "gitea",
+    "handoff_branch": "research/dfly2-mtp-handoff",
+    "handoff_source_commit": "1675c329ede48179c8c5da3f62f93a6df4ea763c"
+  },
+  "environment_p0": {
+    "ninfer_base_revision": "5fe3107796c050d5ab6e7c0e23f0a921958914e3",
+    "ninfer_staged_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432",
+    "kvmem_revision": "e57dff4d54d9b721c3e145c5d70e6911dfdd207e",
+    "upstream_patches_sha256_match": true,
+    "ninfer_local_unstaged_files": 16,
+    "ninfer_local_actkv_patch_reverse_check": "pass",
+    "model_id": "bonsai2.5-27b",
+    "model_file": "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer",
+    "model_bytes": 7916473344,
+    "model_mtime_utc": "2026-11-26T00:48:43.4512847Z",
+    "binaries": {
+      "ninfer_serve_exe": "build/ninfer-sm75/portable/ninfer-serve.exe",
+      "ninfer_serve_version": "ninfer-serve untagged+5fe31077-dirty",
+      "ninfer_serve_bytes": 243712,
+      "ninfer_serve_mtime": "2026-11-27T03:27:12+08:00",
+      "ninfer_runtime_dll": "build/ninfer-sm75/portable/backends/cuda13/ninfer-runtime.dll",
+      "ninfer_runtime_bytes": 85192704,
+      "ninfer_runtime_mtime": "2026-11-27T12:12:52+08:00",
+      "ninfer_kernels_dll": "build/ninfer-sm75/portable/backends/cuda13/ninfer_kernels.dll",
+      "ninfer_kernels_bytes": 153505792,
+      "ninfer_kernels_mtime": "2026-11-27T03:27:11+08:00"
+    },
+    "profilers": {
+      "nsight_systems": "NVIDIA Nsight Systems version 2026.5.2.323-265239015215v0",
+      "nsight_compute": "NVIDIA (R) Nsight Compute Command Line Profiler Version 2026.4.0.0 (build 39012641)",
+      "nvtx_header": "sources/ninfer/src/core/nvtx.h",
+      "nvtx_ranges_present": [
+        "decode.mtp_round",
+        "decode.mtp.submit",
+        "decode.mtp.wait",
+        "DecodeMtpTarget",
+        "DecodeMtpDraft",
+        "MtpForward",
+        "MtpProposal",
+        "Score",
+        "CudaGraphLaunch"
+      ]
+    },
+    "checks": {
+      "verify_isolation": "pass",
+      "host_tests": "pass",
+      "host_test_targets": [
+        "actkv_policy_test",
+        "actkv_render_test",
+        "kvmem_store_test",
+        "memory_contract_test",
+        "generated_history_test",
+        "query_policy_test",
+        "token_options_test"
+      ],
+      "host_compile_only_targets": [
+        "actkv_host_integration"
+      ]
+    }
+  },
+  "ports_and_gpu_p1_precheck": {
+    "port_8080_listening": false,
+    "port_8081_listening": false,
+    "gpu_name": "NVIDIA GeForce RTX 2080 Ti",
+    "driver_model": "WDDM",
+    "driver_version": "621.24",
+    "cuda_umd_version": "13.5",
+    "vram_total_mib": 11264,
+    "vram_used_mib": 2097,
+    "vram_free_mib": 8931,
+    "gpu_utilization_pct": 8,
+    "gpu_temp_c": 46.8,
+    "graphics_clock_mhz": 315,
+    "memory_clock_mhz": 405,
+    "active_gpu_processes": [
+      "GameViewer",
+      "msedgewebview2",
+      "NVIDIA Overlay",
+      "Kettu",
+      "Tools3000",
+      "argus-admin",
+      "dwm"
+    ],
+    "baseline_actkv_b16k_vram_requirement_reference": {
+      "weights_gib": 7.09,
+      "runtime_mib": 932.7,
+      "cuda_graph_planning_allowance_mib": 256.0,
+      "historical_silent_gpu_peak_total_mib": [9295, 9348],
+      "historical_g3_peak_total_mib": 10430,
+      "historical_g3_min_free_mib": 598,
+      "estimated_process_peak_mib": "~8750-8950 (plus desktop/WDDM overhead)"
+    },
+    "blocker_reason": "Free VRAM (8931 MiB) leaves near-zero or negative safety margin for actkv-b16k (~8.6-8.8 GiB process demand plus runtime/CUDA context) and risks CUDA OOM or WDDM shared-memory spill; active desktop/streaming GPU load (8-9% util, 2097 MiB used) also invalidates silent-GPU timing controls. Per handoff rules, no existing process was closed and ninfer-serve was not started."
+  },
+  "default_config_audit": {
+    "preset": "actkv-b16k",
+    "launcher": "scripts/start-recommended-8081.ps1",
+    "flags": [
+      "--max-context", "131072",
+      "--rope-yarn",
+      "--kv-dtype", "rk4v4",
+      "--gdn-state-fp16",
+      "--kvmem",
+      "--kvmem-actkv",
+      "--kvmem-recall-strategy", "legacy",
+      "--kvmem-query-scorer", "page-softmax",
+      "--kvmem-budget", "16384",
+      "--kvmem-gen-reserve", "1024",
+      "--kvmem-query-max-tokens", "512",
+      "--kvmem-query-replay-max-tokens", "2048",
+      "--prefill-chunk", "512",
+      "--spec", "mtp",
+      "--draft-tokens", "3",
+      "--adaptive-mtp"
+    ],
+    "mtp_attention_window_guard": {
+      "serve_options_line": 2352,
+      "model_instance_line": 499,
+      "enforced_value": 0
+    },
+    "missing_gpu_measurements": [
+      "live_cold_prefill_breakdown",
+      "live_cached_followup_breakdown",
+      "live_pressure_boundary_breakdown",
+      "nsys_nvtx_stage_timings_target_verify_vs_mtp_draft_vs_gdn_vs_query",
+      "live_h2d_d2h_per_stage_deltas"
+    ]
+  }
+}
