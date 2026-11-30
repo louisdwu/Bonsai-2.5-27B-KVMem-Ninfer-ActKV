@@ -115,3 +115,5 @@
 3. **当前推荐结论**：
    - **保留现有默认配置 `actkv-b16k + MTP draft=3 adaptive` 不变**，不修改小草稿窗口限制。
    - 若后续继续优化，真正占比较大的方向为：**WDDM 下减少 `cuda_graph.launch` 提交与同步开销（~2.5 ms/round，占 ~8%）**，以及 **目标验证层（`post_mixer` + `gdn` + `attention`，合计 ~76% decode GPU）或冷 Prefill（55s/108s）算子吞吐**。
+
+> **后续进展（2026-11-30）**：基于上述剖析定位，已在独立补丁 [patches/local/ninfer-2080ti-perf-opt.patch](../patches/local/ninfer-2080ti-perf-opt.patch) 中完成三项真实优化（`publish_runtime_stats` 节流、`output_head` INT8 Tensor Core、`page_lse_lloyd4`），实测对比与质量验收见 [docs/2080Ti-DFly2-性能优化实测.md](2080Ti-DFly2-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E6%B5%8B.md)。

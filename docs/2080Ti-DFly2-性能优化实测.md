@@ -65,3 +65,13 @@
    - `python scripts/run_host_tests.py`：`pass`（7/7 CTest + `actkv_host_integration`）。
    - `sources/ninfer` staged tree 保持 `72b409bdda5a39466c5f519f7b994d5a8fc45432` 不变。
    - 默认环境无额外环境变量启动 `127.0.0.1:8081` smoke 通过：`ok=True`，`cold_dec=122.3 tok/s`，`followup_med_dec=129.58 tok/s`，`followup_med_ttft=0.2106 s`。
+
+---
+
+## 4. 与原版在用版本（8080 端口 `ninfer@9ba127602246`）对照
+
+| 配置版本 | 上下文与 KV | 1.8K 短 Decode | 47.3K 冷 TTFT | 47.3K 长历史 Decode | 88.5K 长历史 | 显存余量 |
+| :--- | :--- | ---: | ---: | ---: | :--- | :--- |
+| **8080 原版无 MTP (`orig-no-mtp`)** | 128K（降级至 32K），无 MTP | 41.95–51.95 | 45.33s | 40.23–43.67 tok/s | 99.7K: TTFT 152s / 25.6–28 tok/s | `10,760–10,944 MiB`（`free 0 B`） |
+| **8080 原版带 MTP (`orig-mtp-d3`)** | 64K→32K，有 MTP | 101.75–138.72 | 46.43s | 106.21–115.88（低谷 52.78–65.27） | ❌ 不支持 `88.5K` | `10,736–10,775 MiB`（`free 0 B`） |
+| **当前优化版 (`actkv-b16k` 默认)** | **131K（`88.5K` 5/5 召回），MTP** | **122.44–129.09** | **50.31s**（`chunk 1024`: **49.28s**） | **124.95–170.86 tok/s**（跨 Pressure **151.69–152.55**） | **TTFT 96.96s / 冷 130.72 / 峰 168.10 tok/s** | **`9,716–9,725 MiB`（余 `~1.31 GiB`）** |
