@@ -1,0 +1,377 @@
+diff --git a/src/ops/linear/linear.cpp b/src/ops/linear/linear.cpp
+index 0117d773..786c4de0 100644
+--- a/src/ops/linear/linear.cpp
++++ b/src/ops/linear/linear.cpp
+@@ -23,14 +23,24 @@
+ 
+ #include <algorithm>
+ #include <cstdint>
++#include <cstdlib>
+ #include <limits>
+ #include <stdexcept>
+ #include <string>
++#include <string_view>
+ #include <vector>
+ 
+ namespace ninfer::ops {
+ namespace {
+ 
++bool t2_fp32_a8_enabled() {
++    static const bool enabled = [] {
++        const char* value = std::getenv("NINFER_T2_FP32_A8");
++        return value == nullptr || std::string_view(value) != "0";
++    }();
++    return enabled;
++}
++
+ std::int64_t checked_numel(const Tensor& tensor, const char* label) {
+     std::int64_t total = 1;
+     for (const std::int32_t extent : tensor.ne) {
+@@ -150,8 +160,9 @@ void dispatch_linear(const Tensor& x, const Weight& w, Tensor& out, LinearPolicy
+         detail::ptq1_dispatch(x, w, out, policy, stream);
+         return;
+     case QType::T2_G128_FP16:
+-        if (workspace != nullptr && out.dtype == DType::BF16 && detail::t2_a8_admits(policy) &&
+-            detail::t2_a8_supported(w, x.ne[1])) {
++        if (workspace != nullptr &&
++            (out.dtype == DType::BF16 || (out.dtype == DType::FP32 && t2_fp32_a8_enabled())) &&
++            detail::t2_a8_admits(policy) && detail::t2_a8_supported(w, x.ne[1])) {
+             detail::t2_a8_linear(x, w, out, *workspace, stream);
+             return;
+         }
+diff --git a/src/ops/linear/t2/t2_a8.cu b/src/ops/linear/t2/t2_a8.cu
+index 184eadba..31babbd1 100644
+--- a/src/ops/linear/t2/t2_a8.cu
++++ b/src/ops/linear/t2/t2_a8.cu
+@@ -229,6 +229,17 @@ struct SplitStoreEpilogue {
+     }
+ };
+ 
++struct StoreFloatEpilogue {
++    static constexpr bool kPaired = false;
++    float* dst;
++    std::int32_t dst_rows;
++    std::int32_t dst_row_offset;
++
++    __device__ void operator()(std::int32_t row, std::int32_t token, float value) const {
++        dst[static_cast<std::size_t>(token) * dst_rows + (row + dst_row_offset)] = value;
++    }
++};
++
+ template <std::int32_t kCols, int NT>
+ void quantize(const Tensor& x, std::int32_t tokens, std::int8_t* codes, __half* scales,
+               cudaStream_t stream) {
+@@ -598,6 +609,10 @@ void t2_a8_project_split_pair(const T2A8Activations& x, const T2A8Split& a, cons
+ 
+ void t2_a8_linear(const Tensor& x, const Weight& w, Tensor& out, WorkspaceArena& workspace,
+                   cudaStream_t stream) {
++    if (out.dtype == DType::FP32) {
++        run(x, w, StoreFloatEpilogue{static_cast<float*>(out.data), w.n, 0}, workspace, stream);
++        return;
++    }
+     run(x, w, a8::StoreEpilogue{reinterpret_cast<__nv_bfloat16*>(out.data), w.n, 0}, workspace,
+         stream);
+ }
+diff --git a/src/ops/token_sums/attention_page_mass.cu b/src/ops/token_sums/attention_page_mass.cu
+index 247d5a6b..e278dbfc 100644
+--- a/src/ops/token_sums/attention_page_mass.cu
++++ b/src/ops/token_sums/attention_page_mass.cu
+@@ -6,11 +6,21 @@
+ #include "ops/kv_cache/nvfp4_group16_codec.cuh"
+ #include <cuda_bf16.h>
+ #include <math_constants.h>
++#include <cstdlib>
+ #include <stdexcept>
+ #include <string>
++#include <string_view>
+ 
+ namespace ninfer::ops {
+ namespace {
++
++bool fast_lloyd4_page_lse_enabled() {
++    static const bool enabled = [] {
++        const char* value = std::getenv("NINFER_PAGE_LSE_FAST");
++        return value == nullptr || std::string_view(value) != "0";
++    }();
++    return enabled;
++}
+ __device__ std::int64_t address(int page,int head,int offset,int dimension,int heads,int width) {
+     return ((std::int64_t(page)*heads+head)*64+offset)*width+dimension;
+ }
+@@ -118,6 +128,130 @@ __global__ void page_lse(const __nv_bfloat16* q,const int* rows,const int* posit
+     for(int s=64;s;s/=2) { if(tid<s) values[tid]+=values[tid+s]; __syncthreads(); }
+     if(tid==0) output[size_t(distribution)*pages+page]=values[0]>0 ? maximum+logf(values[0]) : -CUDART_INF_F;
+ }
++
++__global__ void page_lse_lloyd4(const __nv_bfloat16* q, const int* rows, const int* positions,
++                                const int* table, const void* keys, const void* scales, int qheads,
++                                int kvheads, int pages, int physical_pages, int samples,
++                                float* output) {
++    __shared__ std::int8_t s_k[64][256];
++    __shared__ float s_scales[64][4];
++    __shared__ float s_dots[8][4][64];
++
++    const int page     = int(blockIdx.x);
++    const int kvhead   = int(blockIdx.y);
++    const int gqa      = qheads / kvheads;
++    const int total    = samples * gqa;
++    const int d_base   = int(blockIdx.z) * 32;
++    const int tid      = int(threadIdx.x);
++    const int warp     = tid >> 5;
++    const int lane     = tid & 31;
++    const int physical = table[page];
++
++    if (physical < 0 || physical >= physical_pages) {
++        if (lane == 0) {
++            for (int m = 0; m < 4; ++m) {
++                const int d_idx = d_base + warp * 4 + m;
++                if (d_idx < total) {
++                    const int sample = d_idx / gqa;
++                    const int qhead  = kvhead * gqa + (d_idx % gqa);
++                    const int vis    = positions[sample] + 1;
++                    output[size_t(sample * qheads + qhead) * pages + page] =
++                        (page * 64 >= vis) ? -CUDART_INF_F : CUDART_NAN_F;
++                }
++            }
++        }
++        return;
++    }
++
++    const auto* k_base =
++        static_cast<const std::uint8_t*>(keys) + address(physical, kvhead, 0, 0, kvheads, 128);
++    const auto* k_u4 = reinterpret_cast<const uint4*>(k_base);
++    for (int idx = tid; idx < 512; idx += 256) {
++        const int token = idx >> 3;
++        const int seg   = idx & 7;
++        const uint4 raw = k_u4[idx];
++        const int4 e0   = kv_cache_lloyd4_expand16(make_uint2(raw.x, raw.y));
++        const int4 e1   = kv_cache_lloyd4_expand16(make_uint2(raw.z, raw.w));
++        auto* dst       = reinterpret_cast<int4*>(&s_k[token][seg * 32]);
++        dst[0]          = e0;
++        dst[1]          = e1;
++    }
++    const auto* s_base =
++        static_cast<const __half*>(scales) + address(physical, kvhead, 0, 0, kvheads, 4);
++    s_scales[tid >> 2][tid & 3] = __half2float(s_base[tid]);
++    __syncthreads();
++
++    float query[4][8];
++    int vis_lim[4]   = {0, 0, 0, 0};
++    int out_dist[4]  = {-1, -1, -1, -1};
++    int max_vis      = 0;
++    for (int m = 0; m < 4; ++m) {
++        const int d_idx = d_base + warp * 4 + m;
++        if (d_idx < total) {
++            const int sample = d_idx / gqa;
++            const int qhead  = kvhead * gqa + (d_idx % gqa);
++            const int vis    = positions[sample] + 1;
++            if (page * 64 >= vis) {
++                if (lane == 0) { output[size_t(sample * qheads + qhead) * pages + page] = -CUDART_INF_F; }
++            } else {
++                const int lim = min(64, vis - page * 64);
++                vis_lim[m]    = lim;
++                out_dist[m]   = sample * qheads + qhead;
++                if (lim > max_vis) { max_vis = lim; }
++                const size_t q_off = (size_t(rows[sample]) * qheads + qhead) * 256 + lane;
++#pragma unroll
++                for (int i = 0; i < 8; ++i) {
++                    query[m][i] = __bfloat162float(q[q_off + 32 * i]);
++                }
++                normalized_hadamard_d256_inplace(query[m], lane);
++            }
++        }
++    }
++    if (max_vis == 0) { return; }
++
++    for (int offset = 0; offset < max_vis; ++offset) {
++        const float sc0 = s_scales[offset][0];
++        const float sc1 = s_scales[offset][1];
++        const float sc2 = s_scales[offset][2];
++        const float sc3 = s_scales[offset][3];
++        const float k0  = static_cast<float>(s_k[offset][lane + 0]) * sc0;
++        const float k1  = static_cast<float>(s_k[offset][lane + 32]) * sc0;
++        const float k2  = static_cast<float>(s_k[offset][lane + 64]) * sc1;
++        const float k3  = static_cast<float>(s_k[offset][lane + 96]) * sc1;
++        const float k4  = static_cast<float>(s_k[offset][lane + 128]) * sc2;
++        const float k5  = static_cast<float>(s_k[offset][lane + 160]) * sc2;
++        const float k6  = static_cast<float>(s_k[offset][lane + 192]) * sc3;
++        const float k7  = static_cast<float>(s_k[offset][lane + 224]) * sc3;
++#pragma unroll
++        for (int m = 0; m < 4; ++m) {
++            if (offset < vis_lim[m]) {
++                float dot = fmaf(query[m][0], k0,
++                            fmaf(query[m][1], k1,
++                            fmaf(query[m][2], k2,
++                            fmaf(query[m][3], k3,
++                            fmaf(query[m][4], k4,
++                            fmaf(query[m][5], k5,
++                            fmaf(query[m][6], k6, query[m][7] * k7)))))));
++                for (int s = 16; s; s >>= 1) { dot += __shfl_down_sync(0xffffffffu, dot, s); }
++                if (lane == 0) { s_dots[warp][m][offset] = dot * (1.0f / 16.0f); }
++            }
++        }
++    }
++
++    for (int m = 0; m < 4; ++m) {
++        if (out_dist[m] < 0) { continue; }
++        const int lim = vis_lim[m];
++        const float v0 = (lane < lim) ? s_dots[warp][m][lane] : -CUDART_INF_F;
++        const float v1 = (lane + 32 < lim) ? s_dots[warp][m][lane + 32] : -CUDART_INF_F;
++        float mx = fmaxf(v0, v1);
++        for (int s = 16; s; s >>= 1) { mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, s)); }
++        float sm = (isfinite(v0) ? expf(v0 - mx) : 0.0f) + (isfinite(v1) ? expf(v1 - mx) : 0.0f);
++        for (int s = 16; s; s >>= 1) { sm += __shfl_xor_sync(0xffffffffu, sm, s); }
++        if (lane == 0) {
++            output[size_t(out_dist[m]) * pages + page] = sm > 0.0f ? (mx + logf(sm)) : -CUDART_INF_F;
++        }
++    }
++}
+ __global__ void normalize_lse(const float* lse,int pages,float* norms) {
+     __shared__ float sums[128];
+     const int tid=int(threadIdx.x),row=int(blockIdx.x);
+@@ -185,6 +319,15 @@ void attention_page_mass(const Tensor& q,const Tensor& rows,const Tensor& positi
+             static_cast<const __nv_bfloat16*>(q.data),static_cast<const int*>(rows.data),static_cast<const int*>(positions.data),
+             tables,cache.k_pages.data,cache.k_scale_pages.data,cache.storage,heads,cache.num_kv_heads,pages,
+             cache.k_pages.ne[3],static_cast<float*>(scratch.data));
++    } else if(cache.storage==KvCacheStorage::RotatedLloyd4KeyInt4Value && fast_lloyd4_page_lse_enabled()) {
++        const int gqa = heads / cache.num_kv_heads;
++        const int total_dist = samples * gqa;
++        const dim3 grid(unsigned(pages), unsigned(cache.num_kv_heads), unsigned((total_dist + 31) / 32));
++        page_lse_lloyd4<<<grid, 256, 0, stream>>>(
++            static_cast<const __nv_bfloat16*>(q.data), static_cast<const int*>(rows.data),
++            static_cast<const int*>(positions.data), tables, cache.k_pages.data,
++            cache.k_scale_pages.data, heads, cache.num_kv_heads, pages, cache.k_pages.ne[3],
++            samples, static_cast<float*>(scratch.data));
+     } else {
+         page_lse<false><<<dim3(unsigned(pages),unsigned(samples*heads)),128,0,stream>>>(
+         static_cast<const __nv_bfloat16*>(q.data),static_cast<const int*>(rows.data),static_cast<const int*>(positions.data),
+diff --git a/src/runtime/engine/engine_core.h b/src/runtime/engine/engine_core.h
+index 50d5fdb9..82b89002 100644
+--- a/src/runtime/engine/engine_core.h
++++ b/src/runtime/engine/engine_core.h
+@@ -36,6 +36,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstdlib>
+ #include <deque>
+ #include <functional>
+ #include <exception>
+@@ -925,7 +926,17 @@ private:
+         bool active_ = true;
+     };
+ 
+-    void publish_runtime_stats() {
++    static std::chrono::milliseconds kvmem_stats_interval() noexcept {
++        static const std::chrono::milliseconds interval = [] {
++            const char* value = std::getenv("NINFER_KVMEM_STATS_INTERVAL_MS");
++            if (value == nullptr || *value == '\0') { return std::chrono::milliseconds{500}; }
++            const int parsed = std::atoi(value);
++            return std::chrono::milliseconds{parsed > 0 ? parsed : 0};
++        }();
++        return interval;
++    }
++
++    void publish_runtime_stats(bool refresh_kvmem = true) {
+         HostPhaseMeasurement measurement = begin_host_phase();
+         std::optional<nvtx::ScopedRange> phase_range;
+         phase_range.emplace(nvtx::Name::EngineMaintenance, nvtx::Category::Runtime);
+@@ -939,7 +950,18 @@ private:
+         }
+         // Sample Program-owned host gauges at the existing execution boundary.
+         // HTTP pollers read only this published snapshot and never query CUDA.
+-        if (kvmem_enabled_) snapshot.kvmem = instance_.program->memory_summary().kvmem;
++        if (kvmem_enabled_) {
++            const Clock::time_point now        = Clock::now();
++            const std::chrono::milliseconds iv = kvmem_stats_interval();
++            const bool due = refresh_kvmem || !kvmem_stats_valid_ || iv.count() == 0 ||
++                             (now - last_kvmem_stats_publication_) >= iv;
++            if (due) {
++                cached_kvmem_stats_           = instance_.program->memory_summary().kvmem;
++                last_kvmem_stats_publication_ = now;
++                kvmem_stats_valid_            = true;
++            }
++            snapshot.kvmem = cached_kvmem_stats_;
++        }
+         {
+             std::lock_guard lock(queue_mutex_);
+             snapshot.waiting_requests = static_cast<std::uint32_t>(pending_.size());
+@@ -2631,12 +2653,14 @@ private:
+             // the request keeps prefilling: each prefill boundary is an admission point, so a waiting
+             // request can be admitted to a free lane while another request is still prefilling.
+             if (!progress.complete && request->is_prefilling()) { request_admission_check(); }
+-            publish_runtime_stats();
++            publish_runtime_stats(progress.complete);
+         } catch (const RequestResourceError& error) {
+             fail_storage_request(lane, std::make_exception_ptr(
+                 RequestError(RequestErrorKind::Unavailable, error.what())));
+         } catch (const kvmem::MemoryError&) {
+             fail_storage_request(lane, std::current_exception());
++        } catch (const RequestError&) {
++            fail_storage_request(lane, std::current_exception());
+         }
+     }
+ 
+@@ -2671,10 +2695,19 @@ private:
+                 throw std::logic_error("batched prefill lane lost its request");
+             }
+             ProgramCallScope program_call(*this);
+-            auto progress =
+-                instance_.program->advance_prefill(*request->sequence, &program_call.failed_timing());
+-            program_call.finish(progress.timing);
+-            resolve_prefill_progress(request, std::move(progress), cancelled_at_unit_start);
++            try {
++                auto progress =
++                    instance_.program->advance_prefill(*request->sequence, &program_call.failed_timing());
++                program_call.finish(progress.timing);
++                resolve_prefill_progress(request, std::move(progress), cancelled_at_unit_start);
++            } catch (const RequestResourceError& error) {
++                fail_storage_request(lane, std::make_exception_ptr(
++                    RequestError(RequestErrorKind::Unavailable, error.what())));
++            } catch (const kvmem::MemoryError&) {
++                fail_storage_request(lane, std::current_exception());
++            } catch (const RequestError&) {
++                fail_storage_request(lane, std::current_exception());
++            }
+         }
+         publish_runtime_stats();
+     }
+@@ -3232,7 +3265,7 @@ private:
+         cumulative_stats_.decode_seconds_total +=
+             static_cast<double>(pending.execution_timing().elapsed_ns()) * 1e-9;
+         commit_pending(std::move(pending), membership.lane_span(), true, cancelled_at_unit_start);
+-        publish_runtime_stats();
++        publish_runtime_stats(false);
+     }
+ 
+     // A sequence whose Device KV lease can no longer grow finishes at the frontier its lease
+@@ -3781,6 +3814,9 @@ private:
+                         } catch (const kvmem::MemoryError&) {
+                             fail_storage_request(control_membership.lanes[row], std::current_exception());
+                             continue;
++                        } catch (const RequestError&) {
++                            fail_storage_request(control_membership.lanes[row], std::current_exception());
++                            continue;
+                         }
+                         if (ready != row) {
+                             control_membership.lanes[ready] = control_membership.lanes[row];
+@@ -3813,6 +3849,9 @@ private:
+                         } catch (const kvmem::MemoryError&) {
+                             fail_storage_request(membership.lanes[row], std::current_exception());
+                             continue;
++                        } catch (const RequestError&) {
++                            fail_storage_request(membership.lanes[row], std::current_exception());
++                            continue;
+                         }
+                         if (ready != row) {
+                             membership.lanes[ready] = membership.lanes[row];
+@@ -4012,6 +4051,9 @@ private:
+     RuntimeStats cumulative_stats_;
+     // Worker-thread only: when a snapshot last carried a non-empty queue.
+     Clock::time_point last_queue_publication_{};
++    Clock::time_point last_kvmem_stats_publication_{};
++    KvmemMemorySummary cached_kvmem_stats_{};
++    bool kvmem_stats_valid_ = false;
+     RuntimeStats published_stats_;
+     // Guarded by stats_mutex_, republished with the runtime stats.
+     std::vector<SlotState> published_slots_;
