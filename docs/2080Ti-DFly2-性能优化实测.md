@@ -1,8 +1,10 @@
-# RTX 2080 Ti (sm_75) 性能优化实测报告（v3）
+# RTX 2080 Ti (sm_75) 性能优化实测报告（v3 · Win11 初始研发归档）
+
+> **主环境迁移说明（2026-12-01）：** 本机现已重装为 **`[Windows X-Lite] Optimum 10 Pro v6+_zh-CN.ISO`（`10.0.19045`）+ NVIDIA `621.40` 驱动**，后续以 Win10 主环境实测为准，最新全套数据见 [Win10-Optimum10Pro-621.40-实测对比.md](Win10-Optimum10Pro-621.40-%E5%AE%9E%E6%B5%8B%E5%AF%B9%E6%AF%94.md) 与 [README.md](../README.md)；以下保留重装前 Win11 下的三项优化 A/B 原始实测记录。
 
 日期：2026-11-30（UTC+08:00）  
 版本定位：**`v3`**（基于 `v2` G4/P1 基线合入三项引擎/CUDA 底层优化，当前默认推荐版本）  
-系统与硬件：`Microsoft Windows 11 专业版`（`10.0.26300 / Build 26300`，WDDM）、`Intel Core i5-10400 @ 2.90GHz`、`31.84 GiB RAM`、`RTX 2080 Ti 11,264 MiB`（Driver `621.24` / CUDA `13.5 V13.5.37`）  
+系统与硬件（历史基线）：`Microsoft Windows 11 专业版`（`10.0.26300 / Build 26300`，WDDM）、`Intel Core i5-10400 @ 2.90GHz`、`31.84 GiB RAM`、`RTX 2080 Ti 11,264 MiB`（Driver `621.24` / CUDA `13.5 V13.5.37`）  
 结果分支：`gpu/dfly2-profile-handoff`  
 结构化测量数据：[results/dfly2-2080ti-perf-opt.json](../results/dfly2-2080ti-perf-opt.json)  
 本地工程补丁：[patches/local/ninfer-2080ti-perf-opt.patch](../patches/local/ninfer-2080ti-perf-opt.patch)
