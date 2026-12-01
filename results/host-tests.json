@@ -1,6 +1,6 @@
 {
-  "started_local_time": "2026-11-30T12:59:48.358952+08:00",
-  "workspace": "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV",
+  "started_local_time": "2026-12-01T16:31:39.307955+08:00",
+  "workspace": "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV",
   "scope": "CPU policies, native Jinja rendering and shared KVMem tests",
   "cuda_engine_compiled": false,
   "model_run": false,
@@ -20,28 +20,28 @@
   "status": "pass",
   "commands": [
     [
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\ziglang\\zig.exe",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\ziglang\\zig.exe",
       "version"
     ],
     [
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\cmake.exe",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\cmake.exe",
       "-S",
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tests\\host",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tests\\host",
       "-B",
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_MAKE_PROGRAM=C:/Users/Louis/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/bin/ninja.exe",
-      "-DCMAKE_C_COMPILER=C:/Users/Louis/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/ziglang/zig.exe",
+      "-DCMAKE_MAKE_PROGRAM=D:/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/bin/ninja.exe",
+      "-DCMAKE_C_COMPILER=D:/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/ziglang/zig.exe",
       "-DCMAKE_C_COMPILER_ARG1=cc -target x86_64-windows-gnu",
-      "-DCMAKE_CXX_COMPILER=C:/Users/Louis/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/ziglang/zig.exe",
+      "-DCMAKE_CXX_COMPILER=D:/Documents/vibecoding/2080ti-llm/Bonsai-2.5-27B-KVMem-Ninfer-ActKV/tools/python/ziglang/zig.exe",
       "-DCMAKE_CXX_COMPILER_ARG1=c++ -target x86_64-windows-gnu"
     ],
     [
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\cmake.exe",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\cmake.exe",
       "--build",
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
       "--parallel",
       "2",
       "--target",
@@ -55,13 +55,13 @@
       "actkv_host_integration"
     ],
     [
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\ctest.exe",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\tools\\python\\cmake\\data\\bin\\ctest.exe",
       "--test-dir",
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host",
       "--output-on-failure",
       "--no-tests=error",
       "--output-junit",
-      "C:\\Users\\Louis\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host\\host-tests.junit.xml",
+      "D:\\Documents\\vibecoding\\2080ti-llm\\Bonsai-2.5-27B-KVMem-Ninfer-ActKV\\build\\host\\host-tests.junit.xml",
       "--timeout",
       "120",
       "-R",
@@ -73,38 +73,38 @@
     {
       "name": "actkv_policy_test",
       "status": "run",
-      "seconds": 0.0164115
+      "seconds": 0.0051145
     },
     {
       "name": "actkv_render_test",
       "status": "run",
-      "seconds": 0.021412
+      "seconds": 0.0071645
     },
     {
       "name": "kvmem_store_test",
       "status": "run",
-      "seconds": 0.0140595
+      "seconds": 0.0050233
     },
     {
       "name": "memory_contract_test",
       "status": "run",
-      "seconds": 0.02993
+      "seconds": 0.0199742
     },
     {
       "name": "generated_history_test",
       "status": "run",
-      "seconds": 0.01337
+      "seconds": 0.0048569
     },
     {
       "name": "query_policy_test",
       "status": "run",
-      "seconds": 0.0153129
+      "seconds": 0.0046557
     },
     {
       "name": "token_options_test",
       "status": "run",
-      "seconds": 0.0158557
+      "seconds": 0.006011
     }
   ],
-  "completed_local_time": "2026-11-30T12:59:49.213741+08:00"
+  "completed_local_time": "2026-12-01T16:33:01.124691+08:00"
 }
