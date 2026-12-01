@@ -1,7 +1,7 @@
 param(
     [ValidateSet("actkv-b16k", "legacy-b16k", "actkv-b32k", "legacy-b32k", "layerwise-b32k")]
     [string]$Preset = "actkv-b16k",
-    [string]$ListenHost = "127.0.0.1",
+    [string]$ListenHost = "0.0.0.0",
     [int]$Port = 8081,
     [int]$DiskCacheMiB = 0
 )
@@ -17,7 +17,8 @@ if ($Port -eq [int]$Settings.existing_service_port_do_not_touch) {
 $portBusy = $false
 try {
     $tcp = New-Object System.Net.Sockets.TcpClient
-    $iar = $tcp.BeginConnect($ListenHost, $Port, $null, $null)
+    # Probe loopback: a listener on 0.0.0.0:Port also occupies 127.0.0.1:Port.
+    $iar = $tcp.BeginConnect("127.0.0.1", $Port, $null, $null)
     if ($iar.AsyncWaitHandle.WaitOne(300, $false) -and $tcp.Connected) { $portBusy = $true }
     $tcp.Close()
 } catch {}
