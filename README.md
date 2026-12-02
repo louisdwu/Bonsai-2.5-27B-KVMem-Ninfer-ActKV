@@ -2,6 +2,8 @@
 
 **项目目标：** 在 **RTX 2080 Ti 11GB** 上，让 Bonsai 2.5 27B PQ2_0 NInfer v3 模型通过 `KVMem+Ninfer+ActKV` 跑出**实测综合效果最好**的配置，并在长历史场景稳定保留 MTP 投机解码。优先保证跨文件/跨轮召回正确性与长对话稳定性，再综合权衡上下文容量、吞吐与显存/内存开销。
 
+> **归档状态（2026-12-02）：** 本机 **`NVIDIA GeForce RTX 2080 Ti 11GB`**（`11,264 MiB` VRAM，Turing `sm_75`）今日故障下线，**优化工作到此结束**。本仓库为该卡全部实测结果的最终备份；下文所有数据均来自这张 11GB 显卡，不再有后续复测计划。
+
 > **当前主环境与最新版本：`v3` on 精简版 Win10 + NVIDIA `621.40`**（2026-12-01，`[Windows X-Lite] Optimum 10 Pro v6+_zh-CN.ISO`）：在 `v2`（`actkv-b16k + MTP draft=3 adaptive`）基础上合入三项底层引擎/CUDA 优化（[ninfer-2080ti-perf-opt.patch](patches/local/ninfer-2080ti-perf-opt.patch)），现已在新重装的 Win10 主环境完成全套复测并通过全部质量与长稳验收。当前 Win10 主环境实测见 [docs/Win10-Optimum10Pro-621.40-实测对比.md](docs/Win10-Optimum10Pro-621.40-%E5%AE%9E%E6%B5%8B%E5%AF%B9%E6%AF%94.md) 与 [results/win10-621.40-benchmark.json](results/win10-621.40-benchmark.json)；三项优化原理与 Win11 早期 A/B 档案见 [docs/2080Ti-DFly2-性能优化实测.md](docs/2080Ti-DFly2-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%AE%9E%E6%B5%8B.md)。
 
 ---
